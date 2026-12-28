@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "./src/components/page/Navbar";
 import Footer from "./src/components/page/Footer";
+import Preloader from "./src/components/page/Preloader";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     "Nearby Stockist",
   ],
   icons: {
-    icon: ["/favicon.ico"],
+    icon: ["/logo.png"],
   },
 };
 
@@ -36,8 +37,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={plusJakartaSans.variable}>
+    <html lang="en" className={plusJakartaSans.variable} data-scroll-behavior="smooth">
       <body className="min-h-screen overflow-x-hidden bg-[#f8fbff] text-[#0a2453]">
+         <Preloader />
         <Navbar />
         {children}
         <Footer />

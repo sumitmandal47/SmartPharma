@@ -11,7 +11,7 @@ interface BrandMarkProps {
  * around the actual lockup (bbox: x=80..1490, y=201..733), so we frame the
  * padded content area cleanly without modifying the original asset.
  */
-function LogoFrame({
+export function LogoFrame({
   className = "",
   priority = false,
 }: {

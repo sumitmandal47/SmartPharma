@@ -135,7 +135,6 @@ export default function Footer() {
           </div>
 
         </div>
-
         {/* Bottom Copyright Row */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[13px] text-sky-100/75 sm:flex-row">
           <p>© {year} Smart Pharma Network. All rights reserved.</p>

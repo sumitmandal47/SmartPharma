@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -20,39 +21,41 @@ const solutionsMenu = [
   {
     name: "Retail Management",
     desc: "Fast POS billing & stock alerts",
-    href: "#features",
+    href: "/#features",
     icon: ShoppingCart,
   },
   {
     name: "Wholesale Distribution",
     desc: "Bulk orders & distributor ledger",
-    href: "#features",
+    href: "/#features",
     icon: Truck,
   },
   {
     name: "Multi-Branch ERP",
     desc: "Sync unlimited stores centrally",
-    href: "#features",
+    href: "/#features",
     icon: Store,
   },
   {
     name: "Medicine Intelligence",
     desc: "Formulas, alternatives & stockists",
-    href: "#solutions",
+    href: "/#solutions",
     icon: Pill,
   },
 ];
 
 const navLinks = [
-  { name: "Home", href: "#home" },
-  { name: "Features", href: "#features" },
-  { name: "Solutions", href: "#solutions", dropdown: true },
-  { name: "Pricing", href: "#cta" },
-  { name: "About", href: "#trusted" },
-  { name: "Contact", href: "#footer" },
+  { name: "Home", href: "/#home" },
+  { name: "Features", href: "/#features" },
+  { name: "Solutions", href: "/#solutions", dropdown: true },
+  { name: "Pricing", href: "/#cta" },
+  { name: "About", href: "/#trusted" },
+  { name: "Contact", href: "/#footer" },
 ];
 
 export default function Navbar() {
+  const pathname = usePathname();
+  const isLoginPage = pathname === "/login";
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeNav, setActiveNav] = useState("Home");
@@ -99,7 +102,7 @@ export default function Navbar() {
     >
       <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          href="#home"
+          href="/"
           onClick={() => setActiveNav("Home")}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] focus-visible:ring-offset-2 rounded-lg"
         >
@@ -112,7 +115,7 @@ export default function Navbar() {
           className="hidden items-center gap-7 lg:flex"
         >
           {navLinks.map((link) => {
-            const isActive = activeNav === link.name;
+            const isActive = !isLoginPage && activeNav === link.name;
             if (link.dropdown) {
               return (
                 <div
@@ -218,8 +221,12 @@ export default function Navbar() {
         {/* Right Actions */}
         <div className="hidden items-center gap-3 lg:flex">
           <Link
-            href="#cta"
-            className="inline-flex items-center gap-2 rounded-full border border-[#D4E4F8] bg-[#EEF5FF] px-5 py-2.5 text-[14px] font-bold text-[#0A2453] transition-all hover:border-[#B6D2F7] hover:bg-[#E1EEFF]"
+            href="/login"
+            className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[14px] font-bold transition-all ${
+              isLoginPage
+                ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
+                : "border-[#D4E4F8] bg-[#EEF5FF] text-[#0A2453] hover:border-[#B6D2F7] hover:bg-[#E1EEFF]"
+            }`}
           >
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1565D8] text-white">
               <User size={12} strokeWidth={2.5} />
@@ -227,7 +234,7 @@ export default function Navbar() {
             Login
           </Link>
           <Link
-            href="#cta"
+            href="/#cta"
             className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(21,101,216,0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(21,101,216,0.65)]"
           >
             Get Started Free
@@ -270,7 +277,7 @@ export default function Navbar() {
                     setMenuOpen(false);
                   }}
                   className={`rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
-                    activeNav === link.name
+                    !isLoginPage && activeNav === link.name
                       ? "bg-[#EEF5FF] text-[#1565D8]"
                       : "text-[#1E3354] hover:bg-[#F5F9FF]"
                   }`}
@@ -280,15 +287,19 @@ export default function Navbar() {
               ))}
               <div className="mt-3 flex flex-col gap-2.5 border-t border-[#E6EFFA] pt-4 sm:flex-row">
                 <Link
-                  href="#cta"
+                  href="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#D4E4F8] bg-[#EEF5FF] px-5 py-2.5 text-sm font-bold text-[#0A2453]"
+                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold ${
+                    isLoginPage
+                      ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
+                      : "border-[#D4E4F8] bg-[#EEF5FF] text-[#0A2453]"
+                  }`}
                 >
                   <User size={15} className="text-[#1565D8]" />
                   Login
                 </Link>
                 <Link
-                  href="#cta"
+                  href="/#cta"
                   onClick={() => setMenuOpen(false)}
                   className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-sm font-bold text-white shadow-sm"
                 >
