@@ -1,14 +1,30 @@
-
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "./src/components/page/Navbar";
 import Footer from "./src/components/page/Footer";
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-plus-jakarta-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Smart Pharmacy | Your Health, Our Priority",
+  title: "Smart Pharma Network | Complete Pharma Business Solution",
   description:
-    "Shop healthcare essentials with Smart Pharmacy.",
-  keywords: ["Smart Pharmacy", "Healthcare", "Pharmacy", "Medicines", "Health Products", "Personal Care", "Baby Care", "Skin Care", "Hair Care", "Oral Care", "Health and Wellness", "Wellness Products", "Pharmacy Online", "Pharmacy Near Me"],
+    "Manage your entire pharma business from one platform. Retail, wholesale, medicine intelligence and pharma networking — all in one powerful software.",
+  keywords: [
+    "Smart Pharma Network",
+    "Pharma ERP",
+    "Medicine Intelligence",
+    "Pharmacy Management",
+    "Retail Sales",
+    "Wholesale Pharma",
+    "Alternative Medicine Finder",
+    "Nearby Stockist",
+  ],
   icons: {
     icon: ["/favicon.ico"],
   },
@@ -20,11 +36,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" className={plusJakartaSans.variable}>
+      <body className="min-h-screen overflow-x-hidden bg-[#f8fbff] text-[#0a2453]">
         <Navbar />
         {children}
-        <Footer /></body>
+        <Footer />
+      </body>
     </html>
   );
 }

@@ -1,11 +1,17 @@
 import Hero from "./src/components/page/Hero";
+import Features from "./src/components/page/Features";
+import MedicineIntelligence from "./src/components/page/MedicineIntelligence";
+import TrustedBrands from "./src/components/page/TrustedBrands";
+import CTA from "./src/components/page/CTA";
 
 export default function Home() {
   return (
     <main>
-      
       <Hero />
-      {/* We will add remaining components here */}
+      <Features />
+      <MedicineIntelligence />
+      <TrustedBrands />
+      <CTA />
     </main>
   );
 }

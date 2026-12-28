@@ -1,85 +1,305 @@
-
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  ShoppingCart,
+  ArrowRight,
+  ChevronDown,
   Menu,
+  Pill,
+  ShoppingCart,
+  Store,
+  Truck,
+  User,
   X,
 } from "lucide-react";
+import BrandMark from "./BrandMark";
+
+const solutionsMenu = [
+  {
+    name: "Retail Management",
+    desc: "Fast POS billing & stock alerts",
+    href: "#features",
+    icon: ShoppingCart,
+  },
+  {
+    name: "Wholesale Distribution",
+    desc: "Bulk orders & distributor ledger",
+    href: "#features",
+    icon: Truck,
+  },
+  {
+    name: "Multi-Branch ERP",
+    desc: "Sync unlimited stores centrally",
+    href: "#features",
+    icon: Store,
+  },
+  {
+    name: "Medicine Intelligence",
+    desc: "Formulas, alternatives & stockists",
+    href: "#solutions",
+    icon: Pill,
+  },
+];
+
+const navLinks = [
+  { name: "Home", href: "#home" },
+  { name: "Features", href: "#features" },
+  { name: "Solutions", href: "#solutions", dropdown: true },
+  { name: "Pricing", href: "#cta" },
+  { name: "About", href: "#trusted" },
+  { name: "Contact", href: "#footer" },
+];
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [activeNav, setActiveNav] = useState("Home");
+  const [scrolled, setScrolled] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "Categories", href: "#categories" },
-    { name: "Medicines", href: "#products" },
-    { name: "About Us", href: "#about" },
-    { name: "Contact", href: "#contact" },
-  ];
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
+        setDropdownOpen(false);
+      }
+    };
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDropdownOpen(false);
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
-
-        <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/logo.png"
-            alt="Smart Pharmacy Logo"
-            width={160}
-            height={55}
-            priority
-            className="h-12 w-auto object-contain"
-          />
+    <header
+      className={`sticky top-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? "border-b border-[#DCE8F8]/90 bg-white/90 shadow-[0_6px_24px_-12px_rgba(10,36,83,0.16)] backdrop-blur-md"
+          : "border-b border-[#DCE8F8]/60 bg-white/80 backdrop-blur-md"
+      }`}
+    >
+      <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link
+          href="#home"
+          onClick={() => setActiveNav("Home")}
+          className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] focus-visible:ring-offset-2 rounded-lg"
+        >
+          <BrandMark />
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="text-sm font-medium text-gray-600 transition hover:text-green-700"
-            >
-              {link.name}
-            </Link>
-          ))}
+        {/* Desktop Nav */}
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-7 lg:flex"
+        >
+          {navLinks.map((link) => {
+            const isActive = activeNav === link.name;
+            if (link.dropdown) {
+              return (
+                <div
+                  key={link.name}
+                  ref={dropdownRef}
+                  className="relative"
+                  onMouseEnter={() => setDropdownOpen(true)}
+                  onMouseLeave={() => setDropdownOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={dropdownOpen}
+                    onClick={() => {
+                      setDropdownOpen((prev) => !prev);
+                      setActiveNav(link.name);
+                    }}
+                    className={`relative inline-flex items-center gap-1 py-2 text-[14.5px] font-semibold transition-colors cursor-pointer ${
+                      isActive
+                        ? "text-[#1565D8]"
+                        : "text-[#1E3354] hover:text-[#1565D8]"
+                    }`}
+                  >
+                    {link.name}
+                    <ChevronDown
+                      size={15}
+                      className={`transition-transform duration-200 ${
+                        dropdownOpen ? "rotate-180 text-[#1565D8]" : ""
+                      }`}
+                    />
+                    {isActive && (
+                      <motion.span
+                        layoutId="nav-active-underline"
+                        className="absolute right-0 -bottom-0.5 left-0 h-[2.5px] rounded-full bg-[#1565D8]"
+                      />
+                    )}
+                  </button>
+
+                  <AnimatePresence>
+                    {dropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.16, ease: "easeOut" }}
+                        className="absolute left-1/2 top-full z-50 mt-2 w-[300px] -translate-x-1/2 rounded-2xl border border-[#DCE8F8] bg-white p-2 shadow-[0_18px_40px_-14px_rgba(10,36,83,0.18)]"
+                      >
+                        {solutionsMenu.map((item) => {
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.name}
+                              href={item.href}
+                              onClick={() => {
+                                setDropdownOpen(false);
+                                setActiveNav("Solutions");
+                              }}
+                              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#EEF5FF]"
+                            >
+                              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E7F1FD] text-[#1565D8] transition-colors group-hover:bg-[#1565D8] group-hover:text-white">
+                                <Icon size={18} />
+                              </span>
+                              <span className="flex flex-col">
+                                <span className="text-sm font-bold text-[#0A2453]">
+                                  {item.name}
+                                </span>
+                                <span className="text-xs text-[#526582]">
+                                  {item.desc}
+                                </span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            }
+
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={() => setActiveNav(link.name)}
+                className={`relative py-2 text-[14.5px] font-semibold transition-colors ${
+                  isActive
+                    ? "text-[#1565D8]"
+                    : "text-[#1E3354] hover:text-[#1565D8]"
+                }`}
+              >
+                {link.name}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active-underline"
+                    className="absolute right-0 -bottom-0.5 left-0 h-[2.5px] rounded-full bg-[#1565D8]"
+                  />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <button
-            aria-label="Shopping cart"
-            className="rounded-xl bg-green-50 p-3 text-green-700 hover:bg-green-100"
+        {/* Right Actions */}
+        <div className="hidden items-center gap-3 lg:flex">
+          <Link
+            href="#cta"
+            className="inline-flex items-center gap-2 rounded-full border border-[#D4E4F8] bg-[#EEF5FF] px-5 py-2.5 text-[14px] font-bold text-[#0A2453] transition-all hover:border-[#B6D2F7] hover:bg-[#E1EEFF]"
           >
-            <ShoppingCart size={21} />
-          </button>
-
-          <button
-            aria-label="Toggle menu"
-            onClick={() => setMenuOpen(!menuOpen)}
-            className="rounded-lg border p-2 md:hidden"
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1565D8] text-white">
+              <User size={12} strokeWidth={2.5} />
+            </span>
+            Login
+          </Link>
+          <Link
+            href="#cta"
+            className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(21,101,216,0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(21,101,216,0.65)]"
           >
-            {menuOpen ? <X /> : <Menu />}
-          </button>
+            Get Started Free
+            <ArrowRight
+              size={16}
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
         </div>
+
+        {/* Mobile Menu Trigger */}
+        <button
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((prev) => !prev)}
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DCE8F8] bg-[#F4F8FF] text-[#0A2453] transition hover:bg-[#E7F1FD] lg:hidden cursor-pointer"
+        >
+          {menuOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
       </div>
 
-      {menuOpen && (
-        <nav className="flex flex-col gap-4 border-t px-6 py-5 md:hidden">
-          {navLinks.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              className="text-gray-700 hover:text-green-700"
-            >
-              {link.name}
-            </Link>
-          ))}
-        </nav>
-      )}
+      {/* Mobile Menu Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="overflow-hidden border-t border-[#DCE8F8] bg-white lg:hidden"
+          >
+            <nav className="flex flex-col gap-1 px-4 py-4 sm:px-6">
+              {navLinks.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => {
+                    setActiveNav(link.name);
+                    setMenuOpen(false);
+                  }}
+                  className={`rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
+                    activeNav === link.name
+                      ? "bg-[#EEF5FF] text-[#1565D8]"
+                      : "text-[#1E3354] hover:bg-[#F5F9FF]"
+                  }`}
+                >
+                  {link.name}
+                </Link>
+              ))}
+              <div className="mt-3 flex flex-col gap-2.5 border-t border-[#E6EFFA] pt-4 sm:flex-row">
+                <Link
+                  href="#cta"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-[#D4E4F8] bg-[#EEF5FF] px-5 py-2.5 text-sm font-bold text-[#0A2453]"
+                >
+                  <User size={15} className="text-[#1565D8]" />
+                  Login
+                </Link>
+                <Link
+                  href="#cta"
+                  onClick={() => setMenuOpen(false)}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-sm font-bold text-white shadow-sm"
+                >
+                  Get Started Free
+                  <ArrowRight size={15} />
+                </Link>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }
