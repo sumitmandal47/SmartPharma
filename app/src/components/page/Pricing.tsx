@@ -84,7 +84,7 @@ const PLANS: readonly PricingPlan[] = [
     monthlyPrice: null,
     yearlyPrice: null,
     ctaLabel: "Contact Sales",
-    ctaHref: "/#footer",
+    ctaHref: "/contact",
     includesPrefix: "Everything in Growth, plus:",
     features: [
       "Unlimited Companies & Branches",

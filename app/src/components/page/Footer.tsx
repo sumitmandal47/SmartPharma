@@ -6,10 +6,11 @@ import { Heart } from "lucide-react";
 import BrandMark from "./BrandMark";
 
 const quickLinks = [
-  { name: "Home", href: "#home" },
-  { name: "Features", href: "#features" },
-  { name: "Pricing", href: "#pricing" },
-  { name: "Contact", href: "#footer" },
+  { name: "Home", href: "/#home" },
+  { name: "Features", href: "/#features" },
+  { name: "Pricing", href: "/#pricing" },
+  { name: "About", href: "/#about" },
+  { name: "Contact", href: "/contact" },
 ];
 
 const supportLinks = [
