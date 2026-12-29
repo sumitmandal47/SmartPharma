@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -17,31 +17,29 @@ import {
 } from "lucide-react";
 import BrandMark from "./BrandMark";
 
-const HEADER_HEIGHT = 76;
-
-const solutionsMenu = [
+const servicesMenu = [
   {
     name: "Retail Management",
     desc: "Fast POS billing & stock alerts",
-    href: "/#features",
+    href: "/services",
     icon: ShoppingCart,
   },
   {
     name: "Wholesale Distribution",
     desc: "Bulk orders & distributor ledger",
-    href: "/#features",
+    href: "/services",
     icon: Truck,
   },
   {
     name: "Multi-Branch ERP",
     desc: "Sync unlimited stores centrally",
-    href: "/#features",
+    href: "/services",
     icon: Store,
   },
   {
     name: "Medicine Intelligence",
     desc: "Formulas, alternatives & stockists",
-    href: "/#solutions",
+    href: "/features",
     icon: Pill,
   },
 ];
@@ -49,92 +47,35 @@ const solutionsMenu = [
 interface NavLink {
   name: string;
   href: string;
-  sectionId?: string;
   dropdown?: boolean;
 }
 
 const navLinks: NavLink[] = [
-  { name: "Home", href: "/#home", sectionId: "home" },
-  { name: "Features", href: "/#features", sectionId: "features" },
-  {
-    name: "Solutions",
-    href: "/#solutions",
-    sectionId: "solutions",
-    dropdown: true,
-  },
-  { name: "Pricing", href: "/#pricing", sectionId: "pricing" },
-  { name: "About", href: "/#about", sectionId: "about" },
+  { name: "Home", href: "/home" },
+  { name: "About", href: "/about" },
+  { name: "Features", href: "/features" },
+  { name: "Services", href: "/services", dropdown: true },
+  { name: "How It Works", href: "/how-it-works" },
+  { name: "Pricing", href: "/pricing" },
+  // { name: "FAQ", href: "/faq" },
 ];
-
-const homeSectionLinks = navLinks.filter(
-  (link): link is NavLink & { sectionId: string } => Boolean(link.sectionId)
-);
-
-const sectionToNavName = new Map(
-  homeSectionLinks.map((link) => [link.sectionId, link.name])
-);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const isHomePage = pathname === "/";
-  const isLoginPage = pathname === "/login";
-  const isContactPage = pathname === "/contact";
+  const isLoginPage = pathname === "/login" || pathname.startsWith("/login/");
+  const isContactPage =
+    pathname === "/contact" || pathname.startsWith("/contact/");
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [activeNav, setActiveNav] = useState("Home");
   const [scrolled, setScrolled] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const isClickScrollingRef = useRef(false);
-  const clickScrollTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
 
-  const clearClickScrollLock = useCallback(() => {
-    isClickScrollingRef.current = false;
-    if (clickScrollTimeoutRef.current) {
-      clearTimeout(clickScrollTimeoutRef.current);
-      clickScrollTimeoutRef.current = null;
+  const isRouteActive = (href: string) => {
+    if (href === "/home") {
+      return pathname === "/" || pathname === "/home" || pathname.startsWith("/home/");
     }
-  }, []);
-
-  const setActiveIfChanged = useCallback((nextNav: string) => {
-    setActiveNav((prev) => (prev === nextNav ? prev : nextNav));
-  }, []);
-
-  const scrollToSection = useCallback(
-    (sectionId: string, event?: React.MouseEvent<HTMLElement>) => {
-      const targetName = sectionToNavName.get(sectionId);
-      if (targetName) {
-        setActiveIfChanged(targetName);
-      }
-      setMenuOpen(false);
-      setDropdownOpen(false);
-
-      if (!isHomePage) return;
-
-      const element = document.getElementById(sectionId);
-      if (!element) return;
-
-      event?.preventDefault();
-
-      clearClickScrollLock();
-      isClickScrollingRef.current = true;
-      clickScrollTimeoutRef.current = setTimeout(() => {
-        clearClickScrollLock();
-      }, 1000);
-
-      if (sectionId === "home") {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        element.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-
-      if (window.location.hash !== `#${sectionId}`) {
-        window.history.replaceState(null, "", `#${sectionId}`);
-      }
-    },
-    [isHomePage, clearClickScrollLock, setActiveIfChanged]
-  );
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -145,158 +86,6 @@ export default function Navbar() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-
-  useEffect(() => {
-    if (!isHomePage) {
-      clearClickScrollLock();
-      return;
-    }
-
-    const intersectingIds = new Set<string>();
-    const observedIds = new Set<string>();
-
-    const updateActiveSection = () => {
-      if (isClickScrollingRef.current) return;
-
-      const scrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
-      const docHeight = document.documentElement.scrollHeight;
-
-      // Top of page always highlights Home
-      if (scrollY <= 20) {
-        setActiveIfChanged("Home");
-        return;
-      }
-
-      // Bottom of page highlights the last home section (About)
-      if (viewportHeight + scrollY >= docHeight - 24) {
-        setActiveIfChanged("About");
-        return;
-      }
-
-      // Pick the intersecting section covering the most of the active reading zone
-      const zoneTop = HEADER_HEIGHT;
-      const zoneBottom = viewportHeight * 0.55;
-      let bestId: string | null = null;
-      let bestOverlap = 0;
-
-      for (const id of intersectingIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        const overlap = Math.min(rect.bottom, zoneBottom) - Math.max(rect.top, zoneTop);
-        if (overlap > bestOverlap) {
-          bestOverlap = overlap;
-          bestId = id;
-        }
-      }
-
-      if (bestId) {
-        const nextNav = sectionToNavName.get(bestId);
-        if (nextNav) setActiveIfChanged(nextNav);
-      }
-    };
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            intersectingIds.add(entry.target.id);
-          } else {
-            intersectingIds.delete(entry.target.id);
-          }
-        }
-        updateActiveSection();
-      },
-      {
-        root: null,
-        rootMargin: `-${HEADER_HEIGHT}px 0px -45% 0px`,
-        threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
-      }
-    );
-
-    const observeMissingSections = () => {
-      for (const link of homeSectionLinks) {
-        if (observedIds.has(link.sectionId)) continue;
-        const el = document.getElementById(link.sectionId);
-        if (el) {
-          observer.observe(el);
-          observedIds.add(link.sectionId);
-        }
-      }
-      return observedIds.size === homeSectionLinks.length;
-    };
-
-    let mutationObserver: MutationObserver | null = null;
-    if (!observeMissingSections()) {
-      mutationObserver = new MutationObserver(() => {
-        if (observeMissingSections()) {
-          mutationObserver?.disconnect();
-          mutationObserver = null;
-        }
-      });
-      mutationObserver.observe(document.body, {
-        childList: true,
-        subtree: true,
-      });
-    }
-
-    let wasAtBottomEdge = false;
-
-    const handleScrollEdge = () => {
-      if (isClickScrollingRef.current) return;
-      const scrollY = window.scrollY;
-      const viewportHeight = window.innerHeight;
-      const docHeight = document.documentElement.scrollHeight;
-
-      if (scrollY <= 20) {
-        wasAtBottomEdge = false;
-        setActiveIfChanged("Home");
-      } else if (viewportHeight + scrollY >= docHeight - 24) {
-        wasAtBottomEdge = true;
-        setActiveIfChanged("About");
-      } else if (wasAtBottomEdge) {
-        wasAtBottomEdge = false;
-        updateActiveSection();
-      }
-    };
-
-    const handleScrollEnd = () => {
-      if (!isClickScrollingRef.current) return;
-      clearClickScrollLock();
-    };
-
-    const handleUserInterrupt = () => {
-      if (isClickScrollingRef.current) {
-        clearClickScrollLock();
-      }
-    };
-
-    const handleHashChange = () => {
-      const hashId = window.location.hash.replace("#", "");
-      const hashNav = sectionToNavName.get(hashId);
-      if (hashNav) setActiveIfChanged(hashNav);
-    };
-
-    window.addEventListener("scroll", handleScrollEdge, { passive: true });
-    window.addEventListener("scrollend", handleScrollEnd, { passive: true });
-    window.addEventListener("wheel", handleUserInterrupt, { passive: true });
-    window.addEventListener("touchstart", handleUserInterrupt, {
-      passive: true,
-    });
-    window.addEventListener("hashchange", handleHashChange);
-
-    return () => {
-      observer.disconnect();
-      mutationObserver?.disconnect();
-      clearClickScrollLock();
-      window.removeEventListener("scroll", handleScrollEdge);
-      window.removeEventListener("scrollend", handleScrollEnd);
-      window.removeEventListener("wheel", handleUserInterrupt);
-      window.removeEventListener("touchstart", handleUserInterrupt);
-      window.removeEventListener("hashchange", handleHashChange);
-    };
-  }, [isHomePage, clearClickScrollLock, setActiveIfChanged]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -321,6 +110,11 @@ export default function Navbar() {
     };
   }, []);
 
+  const closeMenus = () => {
+    setMenuOpen(false);
+    setDropdownOpen(false);
+  };
+
   return (
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
@@ -331,8 +125,8 @@ export default function Navbar() {
     >
       <div className="mx-auto flex h-[76px] max-w-[1280px] items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link
-          href="/"
-          onClick={(e) => scrollToSection("home", e)}
+          href="/home"
+          onClick={closeMenus}
           className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] focus-visible:ring-offset-2 rounded-lg"
         >
           <BrandMark />
@@ -341,12 +135,11 @@ export default function Navbar() {
         {/* Desktop Nav */}
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-4 xl:gap-6 lg:flex"
         >
           {navLinks.map((link) => {
-            const isActive = link.sectionId
-              ? isHomePage && activeNav === link.name
-              : isContactPage && link.href === "/contact";
+            const isActive = isRouteActive(link.href);
+
             if (link.dropdown) {
               return (
                 <div
@@ -356,31 +149,37 @@ export default function Navbar() {
                   onMouseEnter={() => setDropdownOpen(true)}
                   onMouseLeave={() => setDropdownOpen(false)}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={dropdownOpen}
-                    aria-current={isActive ? "location" : undefined}
-                    onClick={() => {
-                      if (isHomePage && link.sectionId) {
-                        scrollToSection(link.sectionId);
-                      } else {
-                        setDropdownOpen((prev) => !prev);
-                        setActiveIfChanged(link.name);
-                      }
-                    }}
-                    className={`relative inline-flex items-center gap-1 py-2 text-[14.5px] font-semibold transition-colors duration-200 cursor-pointer ${
-                      isActive
-                        ? "text-[#1565D8]"
-                        : "text-[#1E3354] hover:text-[#1565D8]"
-                    }`}
-                  >
-                    {link.name}
-                    <ChevronDown
-                      size={15}
-                      className={`transition-transform duration-200 ${
-                        dropdownOpen ? "rotate-180 text-[#1565D8]" : ""
+                  <div className="relative inline-flex items-center gap-1">
+                    <Link
+                      href={link.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={closeMenus}
+                      className={`whitespace-nowrap py-2 text-[14px] font-semibold transition-colors duration-200 ${
+                        isActive
+                          ? "text-[#1565D8]"
+                          : "text-[#1E3354] hover:text-[#1565D8]"
                       }`}
-                    />
+                    >
+                      {link.name}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label="Toggle services menu"
+                      aria-expanded={dropdownOpen}
+                      onClick={() => setDropdownOpen((prev) => !prev)}
+                      className={`py-2 transition-colors duration-200 cursor-pointer ${
+                        isActive
+                          ? "text-[#1565D8]"
+                          : "text-[#1E3354] hover:text-[#1565D8]"
+                      }`}
+                    >
+                      <ChevronDown
+                        size={15}
+                        className={`transition-transform duration-200 ${
+                          dropdownOpen ? "rotate-180 text-[#1565D8]" : ""
+                        }`}
+                      />
+                    </button>
                     {isActive && (
                       <motion.span
                         layoutId="nav-active-underline"
@@ -392,7 +191,7 @@ export default function Navbar() {
                         className="absolute right-0 -bottom-0.5 left-0 h-[2.5px] rounded-full bg-[#1565D8]"
                       />
                     )}
-                  </button>
+                  </div>
 
                   <AnimatePresence>
                     {dropdownOpen && (
@@ -403,18 +202,13 @@ export default function Navbar() {
                         transition={{ duration: 0.16, ease: "easeOut" }}
                         className="absolute left-1/2 top-full z-50 mt-2 w-[300px] -translate-x-1/2 rounded-2xl border border-[#DCE8F8] bg-white p-2 shadow-[0_18px_40px_-14px_rgba(10,36,83,0.18)]"
                       >
-                        {solutionsMenu.map((item) => {
+                        {servicesMenu.map((item) => {
                           const Icon = item.icon;
-                          const itemSectionId = item.href.split("#")[1];
                           return (
                             <Link
                               key={item.name}
                               href={item.href}
-                              onClick={(e) =>
-                                itemSectionId
-                                  ? scrollToSection(itemSectionId, e)
-                                  : setDropdownOpen(false)
-                              }
+                              onClick={closeMenus}
                               className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#EEF5FF]"
                             >
                               <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E7F1FD] text-[#1565D8] transition-colors group-hover:bg-[#1565D8] group-hover:text-white">
@@ -442,18 +236,9 @@ export default function Navbar() {
               <Link
                 key={link.name}
                 href={link.href}
-                aria-current={
-                  isActive ? (link.sectionId ? "location" : "page") : undefined
-                }
-                onClick={(e) => {
-                  if (link.sectionId) {
-                    scrollToSection(link.sectionId, e);
-                  } else {
-                    setMenuOpen(false);
-                    setDropdownOpen(false);
-                  }
-                }}
-                className={`relative py-2 text-[14.5px] font-semibold transition-colors duration-200 ${
+                aria-current={isActive ? "page" : undefined}
+                onClick={closeMenus}
+                className={`relative whitespace-nowrap py-2 text-[14px] font-semibold transition-colors duration-200 ${
                   isActive
                     ? "text-[#1565D8]"
                     : "text-[#1E3354] hover:text-[#1565D8]"
@@ -481,6 +266,7 @@ export default function Navbar() {
           <Link
             href="/contact"
             aria-current={isContactPage ? "page" : undefined}
+            onClick={closeMenus}
             className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[14px] font-bold transition-all ${
               isContactPage
                 ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
@@ -495,6 +281,7 @@ export default function Navbar() {
           <Link
             href="/login"
             aria-current={isLoginPage ? "page" : undefined}
+            onClick={closeMenus}
             className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[14px] font-bold transition-all ${
               isLoginPage
                 ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
@@ -535,27 +322,13 @@ export default function Navbar() {
               className="flex flex-col gap-1 px-4 py-4 sm:px-6"
             >
               {navLinks.map((link) => {
-                const isActive = link.sectionId
-                  ? isHomePage && activeNav === link.name
-                  : isContactPage && link.href === "/contact";
+                const isActive = isRouteActive(link.href);
                 return (
                   <Link
                     key={link.name}
                     href={link.href}
-                    aria-current={
-                      isActive
-                        ? link.sectionId
-                          ? "location"
-                          : "page"
-                        : undefined
-                    }
-                    onClick={(e) => {
-                      if (link.sectionId) {
-                        scrollToSection(link.sectionId, e);
-                      } else {
-                        setMenuOpen(false);
-                      }
-                    }}
+                    aria-current={isActive ? "page" : undefined}
+                    onClick={closeMenus}
                     className={`rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors duration-200 ${
                       isActive
                         ? "bg-[#EEF5FF] text-[#1565D8]"
@@ -570,7 +343,7 @@ export default function Navbar() {
                 <Link
                   href="/contact"
                   aria-current={isContactPage ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMenus}
                   className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-all ${
                     isContactPage
                       ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
@@ -585,7 +358,7 @@ export default function Navbar() {
                 <Link
                   href="/login"
                   aria-current={isLoginPage ? "page" : undefined}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMenus}
                   className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-all ${
                     isLoginPage
                       ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"

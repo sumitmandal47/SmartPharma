@@ -160,7 +160,7 @@ export default function About() {
 
             <div className="mt-7 flex flex-wrap items-center gap-3.5">
               <Link
-                href="/#features"
+                href="/features"
                 className="group inline-flex items-center gap-2 rounded-full bg-[#1565D8] px-6 py-3 text-[14.5px] font-bold text-white shadow-[0_10px_24px_-10px_rgba(21,101,216,0.65)] transition-all hover:-translate-y-0.5 hover:bg-[#0E56C9]"
               >
                 Explore Features

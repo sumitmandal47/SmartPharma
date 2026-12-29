@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
-import ContactForm from "../src/components/page/ContactForm";
+import ContactHero from "../src/components/page/contact/ContactHero";
+import ContactInfoCards from "../src/components/page/contact/ContactInfoCards";
+import ContactFormsSection from "../src/components/page/contact/ContactFormsSection";
+import SupportDesks from "../src/components/page/contact/SupportDesks";
+import CoverageAndHours from "../src/components/page/contact/CoverageAndHours";
+import ContactCta from "../src/components/page/contact/ContactCta";
 
 export const metadata: Metadata = {
   title: "Contact Us | Smart Pharma Network",
   description:
-    "Get in touch with Smart Pharma Network for product demos, pricing inquiries, onboarding support, and multi-branch pharma software solutions.",
+    "Send a business inquiry, request a live software demo, reach sales or technical support, and view business hours for Smart Pharma Network.",
 };
 
 export default function ContactPage() {
-  return <ContactForm />;
+  return (
+    <main className="overflow-x-clip bg-white">
+      <ContactHero />
+      <ContactInfoCards />
+      <ContactFormsSection />
+      <SupportDesks />
+      <CoverageAndHours />
+      <ContactCta />
+    </main>
+  );
 }

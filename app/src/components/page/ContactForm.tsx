@@ -91,21 +91,21 @@ const QUICK_HELP = [
     icon: Sparkles,
     title: "Explore Features",
     desc: "See retail billing, wholesale ledgers, and medicine intelligence in action.",
-    href: "/#features",
+    href: "/features",
     cta: "View Features",
   },
   {
     icon: ShieldCheck,
     title: "Compare Plans",
     desc: "Start with a 14-day free trial — no credit card required.",
-    href: "/#pricing",
+    href: "/pricing",
     cta: "View Pricing",
   },
   {
     icon: Headphones,
     title: "Learn About Us",
     desc: "Discover how Infozy SMS connects pharmacies and stockists.",
-    href: "/#about",
+    href: "/about",
     cta: "About Us",
   },
 ] as const;
@@ -204,7 +204,7 @@ export default function ContactForm() {
           className="mx-auto max-w-[680px] text-center"
         >
           <Link
-            href="/"
+            href="/home"
             className="group inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13.5px] font-semibold text-[#526582] transition-all hover:bg-white/80 hover:text-[#1565D8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] focus-visible:ring-offset-2"
           >
             <ArrowLeft
@@ -351,7 +351,7 @@ export default function ContactForm() {
                     Send Another Message
                   </button>
                   <Link
-                    href="/"
+                    href="/home"
                     className="inline-flex h-[46px] w-full items-center justify-center rounded-full border border-[#CFE2FA] bg-white px-6 text-sm font-bold text-[#0A2453] shadow-[0_4px_12px_-6px_rgba(10,36,83,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#9EC4F6] hover:bg-[#EEF5FF] active:translate-y-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1565D8] focus-visible:ring-offset-2 sm:w-auto"
                   >
                     Back to Home

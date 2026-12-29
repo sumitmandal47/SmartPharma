@@ -1,20 +1,37 @@
+import type { Metadata } from "next";
 import Hero from "./src/components/page/Hero";
-import Features from "./src/components/page/Features";
-import MedicineIntelligence from "./src/components/page/MedicineIntelligence";
 import TrustedBrands from "./src/components/page/TrustedBrands";
-import Pricing from "./src/components/page/Pricing";
-import About from "./src/components/page/About";
+import HomeChallenges from "./src/components/page/home/HomeChallenges";
+import HomeSolution from "./src/components/page/home/HomeSolution";
+import HomeSoftwareOverview from "./src/components/page/home/HomeSoftwareOverview";
+import HomeRetailVsWholesale from "./src/components/page/home/HomeRetailVsWholesale";
+import HomeMultiBranch from "./src/components/page/home/HomeMultiBranch";
+import HomeWorkflow from "./src/components/page/home/HomeWorkflow";
+import HomeBenefits from "./src/components/page/home/HomeBenefits";
+import MedicineIntelligence from "./src/components/page/MedicineIntelligence";
+import HomeTestimonials from "./src/components/page/home/HomeTestimonials";
 import CTA from "./src/components/page/CTA";
 
-export default function Home() {
+export const metadata: Metadata = {
+  title: "Home | Smart Pharma Network",
+  description:
+    "Manage your entire pharma business from one platform. Retail, wholesale, medicine intelligence, multi-branch sync, and pharma networking.",
+};
+
+export default function HomePage() {
   return (
     <main>
       <Hero />
-      <Features />
-      <MedicineIntelligence />
       <TrustedBrands />
-      <Pricing />
-      <About />
+      <HomeChallenges />
+      <HomeSolution />
+      <HomeSoftwareOverview />
+      <HomeRetailVsWholesale />
+      <HomeMultiBranch />
+      <HomeWorkflow />
+      <HomeBenefits />
+      <MedicineIntelligence />
+      <HomeTestimonials />
       <CTA />
     </main>
   );

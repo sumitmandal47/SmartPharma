@@ -107,7 +107,6 @@ export default function Hero() {
           </linearGradient>
         </defs>
       </svg>
-
       {/* Main Content */}
       <div className="relative z-10 mx-auto flex min-h-[540px] max-w-[1280px] items-center px-4 py-14 sm:px-6 md:min-h-[590px] md:py-20 lg:px-8">
         <div className="max-w-[600px]">
@@ -301,7 +300,7 @@ export default function Hero() {
                     Close
                   </button>
                   <Link
-                    href="#solutions"
+                    href="/features"
                     onClick={() => setDemoOpen(false)}
                     className="inline-flex items-center gap-2 rounded-full bg-[#1565D8] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#0E56C9]"
                   >

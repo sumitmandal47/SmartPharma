@@ -155,7 +155,7 @@ export default function LoginForm() {
         {/* Right Form Panel */}
         <div className="flex flex-col justify-center p-6 sm:p-10">
           <Link
-            href="/"
+            href="/home"
             className="inline-flex w-fit items-center gap-1.5 text-[13.5px] font-semibold text-[#526582] transition-colors hover:text-[#1565D8]"
           >
             <ArrowLeft size={15} />

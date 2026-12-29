@@ -6,18 +6,19 @@ import { Heart } from "lucide-react";
 import BrandMark from "./BrandMark";
 
 const quickLinks = [
-  { name: "Home", href: "/#home" },
-  { name: "Features", href: "/#features" },
-  { name: "Pricing", href: "/#pricing" },
-  { name: "About", href: "/#about" },
-  { name: "Contact", href: "/contact" },
+  { name: "Home", href: "/home" },
+  { name: "About", href: "/about" },
+  { name: "Features", href: "/features" },
+  { name: "Services", href: "/services" },
+  { name: "How It Works", href: "/how-it-works" },
+  { name: "Pricing", href: "/pricing" },
 ];
 
 const supportLinks = [
-  { name: "Help Center", href: "#solutions" },
-  { name: "Terms & Conditions", href: "#footer" },
-  { name: "Privacy Policy", href: "#footer" },
-  { name: "FAQs", href: "#features" },
+  { name: "FAQ", href: "/faq" },
+  { name: "Contact Us", href: "/contact" },
+  { name: "Request Demo", href: "/contact" },
+  { name: "Login", href: "/login" },
 ];
 
 const socialLinks = [
@@ -74,7 +75,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_0.9fr_1fr_1.1fr_1.1fr]">
           {/* Brand Column */}
           <div>
-            <Link href="#home" className="inline-block">
+            <Link href="/home" className="inline-block">
               <BrandMark variant="dark" />
             </Link>
             <p className="mt-4 text-[13.5px] font-medium text-sky-100/80">
@@ -139,10 +140,7 @@ export default function Footer() {
         {/* Bottom Copyright Row */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[13px] text-sky-100/75 sm:flex-row">
           <p>© {year} Smart Pharma Network. All rights reserved.</p>
-          <p className="inline-flex items-center gap-1.5 font-medium">
-            <Heart size={14} className="fill-red-500 text-red-500" />
-            Made for a Infozy SMS
-          </p>
+        
         </div>
       </div>
     </footer>

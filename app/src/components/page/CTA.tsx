@@ -55,11 +55,10 @@ export default function CTA() {
               Join thousands of pharma professionals using Smart Pharma Network.
             </p>
           </div>
-
           {/* Right White Pill CTA */}
           <div className="relative z-10 shrink-0">
             <Link
-              href="#home"
+              href="/pricing"
               className="group inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-[15px] font-extrabold text-[#0A2453] shadow-[0_10px_24px_-8px_rgba(0,0,0,0.45)] transition-all hover:-translate-y-0.5 hover:bg-[#EFF6FF]"
             >
               Start Free Trial
