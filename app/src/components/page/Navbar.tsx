@@ -20,26 +20,26 @@ import BrandMark from "./BrandMark";
 const servicesMenu = [
   {
     name: "Retail Management",
-    desc: "Fast POS billing & stock alerts",
-    href: "/services",
+    desc: "Fast POS billing & stock alerts.",
+    href: "/services/retail-management",
     icon: ShoppingCart,
   },
   {
     name: "Wholesale Distribution",
-    desc: "Bulk orders & distributor ledger",
-    href: "/services",
+    desc: "Bulk orders & distributor ledger.",
+    href: "/services/wholesale-distribution",
     icon: Truck,
   },
   {
     name: "Multi-Branch ERP",
-    desc: "Sync unlimited stores centrally",
-    href: "/services",
+    desc: "Sync unlimited stores centrally.",
+    href: "/services/multi-branch-erp",
     icon: Store,
   },
   {
     name: "Medicine Intelligence",
-    desc: "Formulas, alternatives & stockists",
-    href: "/features",
+    desc: "Formulas, alternatives & stockists.",
+    href: "/services/medicine-intelligence",
     icon: Pill,
   },
 ];
@@ -200,22 +200,39 @@ export default function Navbar() {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 6, scale: 0.98 }}
                         transition={{ duration: 0.16, ease: "easeOut" }}
-                        className="absolute left-1/2 top-full z-50 mt-2 w-[300px] -translate-x-1/2 rounded-2xl border border-[#DCE8F8] bg-white p-2 shadow-[0_18px_40px_-14px_rgba(10,36,83,0.18)]"
+                        className="absolute left-1/2 top-full z-50 w-[312px] -translate-x-1/2 pt-2"
                       >
+                        <div className="rounded-2xl border border-[#DCE8F8] bg-white p-2 shadow-[0_18px_40px_-14px_rgba(10,36,83,0.18)]">
                         {servicesMenu.map((item) => {
                           const Icon = item.icon;
+                          const isSubActive = isRouteActive(item.href);
                           return (
                             <Link
                               key={item.name}
                               href={item.href}
+                              aria-current={isSubActive ? "page" : undefined}
                               onClick={closeMenus}
-                              className="group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-[#EEF5FF]"
+                              className={`group flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors ${
+                                isSubActive
+                                  ? "bg-[#EEF5FF] ring-1 ring-[#CFE2FA]"
+                                  : "hover:bg-[#EEF5FF]"
+                              }`}
                             >
-                              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E7F1FD] text-[#1565D8] transition-colors group-hover:bg-[#1565D8] group-hover:text-white">
+                              <span
+                                className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                                  isSubActive
+                                    ? "bg-[#1565D8] text-white"
+                                    : "bg-[#E7F1FD] text-[#1565D8] group-hover:bg-[#1565D8] group-hover:text-white"
+                                }`}
+                              >
                                 <Icon size={18} />
                               </span>
                               <span className="flex flex-col">
-                                <span className="text-sm font-bold text-[#0A2453]">
+                                <span
+                                  className={`text-sm font-bold ${
+                                    isSubActive ? "text-[#1565D8]" : "text-[#0A2453]"
+                                  }`}
+                                >
                                   {item.name}
                                 </span>
                                 <span className="text-xs text-[#526582]">
@@ -225,6 +242,7 @@ export default function Navbar() {
                             </Link>
                           );
                         })}
+                        </div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -323,6 +341,91 @@ export default function Navbar() {
             >
               {navLinks.map((link) => {
                 const isActive = isRouteActive(link.href);
+                if (link.dropdown) {
+                  return (
+                    <div key={link.name} className="flex flex-col">
+                      <div
+                        className={`flex items-center justify-between rounded-xl px-3.5 py-2.5 text-[15px] font-semibold transition-colors duration-200 ${
+                          isActive
+                            ? "bg-[#EEF5FF] text-[#1565D8]"
+                            : "text-[#1E3354] hover:bg-[#F5F9FF]"
+                        }`}
+                      >
+                        <Link
+                          href={link.href}
+                          aria-current={pathname === link.href ? "page" : undefined}
+                          onClick={closeMenus}
+                          className="flex-1"
+                        >
+                          {link.name}
+                        </Link>
+                        <button
+                          type="button"
+                          aria-label="Toggle mobile services menu"
+                          aria-expanded={dropdownOpen}
+                          onClick={() => setDropdownOpen((prev) => !prev)}
+                          className="ml-2 p-1 text-current cursor-pointer"
+                        >
+                          <ChevronDown
+                            size={16}
+                            className={`transition-transform duration-200 ${
+                              dropdownOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      <AnimatePresence>
+                        {dropdownOpen && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.18, ease: "easeOut" }}
+                            className="overflow-hidden"
+                          >
+                            <div className="mt-1 ml-3 flex flex-col gap-1 border-l-2 border-[#DCE8F8] pl-3 pb-1">
+                              {servicesMenu.map((item) => {
+                                const Icon = item.icon;
+                                const isSubActive = isRouteActive(item.href);
+                                return (
+                                  <Link
+                                    key={item.name}
+                                    href={item.href}
+                                    aria-current={isSubActive ? "page" : undefined}
+                                    onClick={closeMenus}
+                                    className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors ${
+                                      isSubActive
+                                        ? "bg-[#EEF5FF] text-[#1565D8]"
+                                        : "text-[#1E3354] hover:bg-[#F5F9FF]"
+                                    }`}
+                                  >
+                                    <span
+                                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                                        isSubActive
+                                          ? "bg-[#1565D8] text-white"
+                                          : "bg-[#E7F1FD] text-[#1565D8]"
+                                      }`}
+                                    >
+                                      <Icon size={15} />
+                                    </span>
+                                    <span className="flex flex-col">
+                                      <span className="font-bold leading-tight">
+                                        {item.name}
+                                      </span>
+                                      <span className="text-[11px] font-medium text-[#526582]">
+                                        {item.desc}
+                                      </span>
+                                    </span>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                }
                 return (
                   <Link
                     key={link.name}
