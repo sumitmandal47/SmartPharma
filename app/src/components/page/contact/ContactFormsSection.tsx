@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import {
   AlertCircle,
   Building2,
-  Calendar,
   CheckCircle2,
   Loader2,
   Mail,
@@ -14,15 +13,11 @@ import {
   User,
 } from "lucide-react";
 
-type FormTab = "inquiry" | "demo";
-
 interface FormState {
   name: string;
   company: string;
   email: string;
   phone: string;
-  businessType: string;
-  preferredSlot: string;
   message: string;
 }
 
@@ -31,17 +26,14 @@ const INITIAL_FORM: FormState = {
   company: "",
   email: "",
   phone: "",
-  businessType: "Retail Pharmacy",
-  preferredSlot: "Morning (10 AM – 1 PM IST)",
   message: "",
 };
 
 export default function ContactFormsSection() {
-  const [activeTab, setActiveTab] = useState<FormTab>("inquiry");
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState<{ mode: FormTab; name: string; email: string } | null>(null);
+  const [submitted, setSubmitted] = useState<{ name: string; email: string } | null>(null);
 
   const update = <K extends keyof FormState>(key: K, value: FormState[K]) => {
     setForm((prev) => ({ ...prev, [key]: value }));
@@ -60,7 +52,7 @@ export default function ContactFormsSection() {
       const digits = form.phone.replace(/\D/g, "");
       if (digits.length < 10 || digits.length > 15) next.phone = "Enter 10–15 valid digits.";
     }
-    if (activeTab === "inquiry" && form.message.trim().length < 10) {
+    if (form.message.trim().length < 10) {
       next.message = "Please enter at least 10 characters.";
     }
     setErrors(next);
@@ -73,7 +65,7 @@ export default function ContactFormsSection() {
     setSubmitting(true);
     await new Promise((r) => setTimeout(r, 450));
     setSubmitting(false);
-    setSubmitted({ mode: activeTab, name: form.name.trim(), email: form.email.trim() });
+    setSubmitted({ name: form.name.trim(), email: form.email.trim() });
     setForm(INITIAL_FORM);
     setErrors({});
   };
@@ -84,57 +76,25 @@ export default function ContactFormsSection() {
         <div className="overflow-hidden rounded-3xl border border-[#DCE8F8] bg-white shadow-[0_24px_60px_-24px_rgba(10,36,83,0.18)] lg:grid lg:grid-cols-[0.9fr_1.1fr]">
           <div className="bg-gradient-to-br from-[#0A2453] via-[#0F3372] to-[#1565D8] p-8 text-white sm:p-10">
             <p className="text-xs font-extrabold uppercase tracking-[0.08em] text-[#93C5FD]">
-              Choose Request Type
+              Business Inquiry
             </p>
             <h2 className="mt-2.5 text-[1.75rem] font-extrabold leading-tight">
               How would you like to connect?
             </h2>
             <p className="mt-3 text-[14.5px] leading-[1.6] text-sky-100/82">
-              Switch between sending a general business inquiry or scheduling a live software walkthrough tailored to your pharmacy or wholesale setup.
+              Send us a general business inquiry for pricing quotes, partnerships, onboarding guidance, or custom requirements tailored to your pharmacy or wholesale setup.
             </p>
 
             <div className="mt-7 space-y-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("inquiry");
-                  setSubmitted(null);
-                }}
-                className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left transition cursor-pointer ${
-                  activeTab === "inquiry"
-                    ? "bg-white text-[#0A2453] shadow-lg"
-                    : "bg-white/10 text-white hover:bg-white/16"
-                }`}
-              >
+              <div className="flex w-full items-start gap-3 rounded-2xl bg-white p-4 text-left text-[#0A2453] shadow-lg">
                 <MessageSquare size={20} className="mt-0.5 shrink-0" />
                 <div>
                   <p className="text-[14.5px] font-extrabold">Business Inquiry Form</p>
-                  <p className={`text-[12.5px] ${activeTab === "inquiry" ? "text-[#526582]" : "text-sky-100/75"}`}>
+                  <p className="text-[12.5px] text-[#526582]">
                     Pricing quotes, partnerships, or custom requirements
                   </p>
                 </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab("demo");
-                  setSubmitted(null);
-                }}
-                className={`flex w-full items-start gap-3 rounded-2xl p-4 text-left transition cursor-pointer ${
-                  activeTab === "demo"
-                    ? "bg-white text-[#0A2453] shadow-lg"
-                    : "bg-white/10 text-white hover:bg-white/16"
-                }`}
-              >
-                <Calendar size={20} className="mt-0.5 shrink-0" />
-                <div>
-                  <p className="text-[14.5px] font-extrabold">Request a Software Demo</p>
-                  <p className={`text-[12.5px] ${activeTab === "demo" ? "text-[#526582]" : "text-sky-100/75"}`}>
-                    Live walkthrough of billing, inventory &amp; medicine search
-                  </p>
-                </div>
-              </button>
+              </div>
             </div>
           </div>
 
@@ -145,7 +105,7 @@ export default function ContactFormsSection() {
                   <CheckCircle2 size={28} />
                 </span>
                 <h3 className="mt-4 text-[1.45rem] font-extrabold text-[#0A2453]">
-                  {submitted.mode === "demo" ? "Demo Request Validated" : "Inquiry Received"}
+                  Inquiry Received
                 </h3>
                 <p className="mt-2 max-w-[420px] text-[14px] leading-[1.6] text-[#355547]">
                   Thank you, <span className="font-bold">{submitted.name}</span>. Your details for <span className="font-semibold">{submitted.email}</span> are ready. Connect your backend endpoint to send live notifications.
@@ -161,7 +121,7 @@ export default function ContactFormsSection() {
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
                 <h3 className="text-[1.4rem] font-extrabold text-[#0A2453]">
-                  {activeTab === "demo" ? "Schedule a Live Product Walkthrough" : "Send a Business Inquiry"}
+                  Send a Business Inquiry
                 </h3>
                 <p className="text-[13.5px] text-[#526582]">
                   Fields marked with <span className="text-[#DC2626]">*</span> are required.
@@ -230,52 +190,16 @@ export default function ContactFormsSection() {
                   </div>
                 </div>
 
-                {activeTab === "demo" && (
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="c-type" className="block text-[13px] font-bold text-[#0A2453]">Business Type</label>
-                      <select
-                        id="c-type"
-                        value={form.businessType}
-                        onChange={(e) => update("businessType", e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-[#D4E3F6] bg-[#F9FCFF] px-3.5 py-2.5 text-[14px] text-[#0A2453] outline-none focus:border-[#1565D8]"
-                      >
-                        <option>Retail Pharmacy</option>
-                        <option>Wholesale Distributor</option>
-                        <option>Multi-Branch Chain</option>
-                        <option>Multi-Company Group</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="c-slot" className="block text-[13px] font-bold text-[#0A2453]">Preferred Time Slot</label>
-                      <select
-                        id="c-slot"
-                        value={form.preferredSlot}
-                        onChange={(e) => update("preferredSlot", e.target.value)}
-                        className="mt-1.5 w-full rounded-xl border border-[#D4E3F6] bg-[#F9FCFF] px-3.5 py-2.5 text-[14px] text-[#0A2453] outline-none focus:border-[#1565D8]"
-                      >
-                        <option>Morning (10 AM – 1 PM IST)</option>
-                        <option>Afternoon (2 PM – 5 PM IST)</option>
-                        <option>Evening (5 PM – 7 PM IST)</option>
-                      </select>
-                    </div>
-                  </div>
-                )}
-
                 <div>
                   <label htmlFor="c-msg" className="block text-[13px] font-bold text-[#0A2453]">
-                    {activeTab === "demo" ? "Workflow Focus (Optional)" : "Message *"}
+                    Message *
                   </label>
                   <textarea
                     id="c-msg"
                     rows={4}
                     value={form.message}
                     onChange={(e) => update("message", e.target.value)}
-                    placeholder={
-                      activeTab === "demo"
-                        ? "Tell us how many branches or workflows you'd like covered..."
-                        : "Share your questions about plans, onboarding, or custom needs..."
-                    }
+                    placeholder="Share your questions about plans, onboarding, or custom needs..."
                     className="mt-1.5 w-full resize-y rounded-xl border border-[#D4E3F6] bg-[#F9FCFF] px-3.5 py-2.5 text-[14px] text-[#0A2453] outline-none focus:border-[#1565D8] focus:bg-white"
                   />
                   {errors.message && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-[#DC2626]"><AlertCircle size={12} />{errors.message}</p>}
@@ -293,7 +217,7 @@ export default function ContactFormsSection() {
                   ) : (
                     <>
                       <Send size={15} />
-                      {activeTab === "demo" ? "Request Software Demo" : "Send Business Inquiry"}
+                      Send Business Inquiry
                     </>
                   )}
                 </button>

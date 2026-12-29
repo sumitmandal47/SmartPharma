@@ -20,6 +20,7 @@ import {
 } from "./currencyService";
 import {
   BASE_MONTHLY_RATE_INR,
+  INCLUDED_USERS,
   SUBSCRIPTION_DURATIONS,
   getLocalizedDurationPricing,
   type DurationId,
@@ -299,7 +300,6 @@ export default function PricingConfigPanel({
                                         : "text-[#0A2453]"
                                     }`}
                                   >
-                                    {localized.isConverted ? "≈ " : ""}
                                     {localized.totalDisplay}
                                   </span>
                                   <span
@@ -321,7 +321,6 @@ export default function PricingConfigPanel({
                                       : "text-[#1565D8]"
                                   }`}
                                 >
-                                  {localized.isConverted ? "≈ " : ""}
                                   {localized.monthlyDisplay} / month
                                 </p>
 
@@ -347,8 +346,7 @@ export default function PricingConfigPanel({
                                           : "bg-[#E6F9EE] text-[#0F5F35]"
                                       }`}
                                     >
-                                      Save {localized.isConverted ? "≈ " : ""}
-                                      {localized.savingsDisplay}
+                                      Save {localized.savingsDisplay}
                                     </span>
                                   ) : (
                                     <span
@@ -417,7 +415,7 @@ export default function PricingConfigPanel({
                           {selectedDuration.duration} ={" "}
                           {formatInrAmount(summary.baseInrTotal)}
                         </strong>{" "}
-                        ({selectedDuration.label} base plan for up to 5 users). Applicable
+                        ({selectedDuration.label} base plan for up to {INCLUDED_USERS} users). Applicable
                         GST is confirmed at checkout.
                       </>
                     ) : summary.isConverted ? (

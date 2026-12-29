@@ -147,15 +147,14 @@ export default function DetailedPlanCard({
                 </p>
 
                 <div className="mt-6 flex flex-wrap gap-3 text-[13px] font-semibold text-sky-50">
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+                  {/* <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
                     <Users size={14} className="text-[#86EFAC]" />
                     {INCLUDED_USERS} Users Included FREE
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
+                  </span> */}
+                  {/* <span className="inline-flex items-center gap-1.5 rounded-xl bg-white/10 px-3 py-1.5 ring-1 ring-white/15">
                     <UserPlus size={14} className="text-[#93C5FD]" />
-                    +{extraPerUserMonthlyConv.isConverted ? "≈ " : ""}
-                    {extraPerUserMonthlyConv.formatted} / extra user / mo
-                  </span>
+                    +{extraPerUserMonthlyConv.formatted} / extra user / mo
+                  </span> */}
                 </div>
               </div>
 
@@ -167,8 +166,7 @@ export default function DetailedPlanCard({
                   </p>
                   {baseLocalized.baseInrSavings > 0 && (
                     <span className="rounded-full bg-[#C6F1D6] px-2.5 py-0.5 text-[11px] font-extrabold text-[#0F5F35] tabular-nums">
-                      Save {baseLocalized.isConverted ? "≈ " : ""}
-                      {baseLocalized.savingsDisplay}
+                      Save {baseLocalized.savingsDisplay}
                     </span>
                   )}
                 </div>
@@ -190,7 +188,6 @@ export default function DetailedPlanCard({
                       <>
                         <div className="mt-2 flex flex-wrap items-baseline gap-2">
                           <span className="text-[2.35rem] font-extrabold leading-none tracking-[-0.03em] tabular-nums sm:text-[2.6rem]">
-                            {totalPayableConv.isConverted ? "≈ " : ""}
                             {totalPayableConv.formatted}
                           </span>
                           <span className="text-[13px] font-semibold text-sky-100/80">
@@ -198,7 +195,6 @@ export default function DetailedPlanCard({
                           </span>
                         </div>
                         <p className="mt-2 text-[13.5px] font-bold text-[#93C5FD] tabular-nums">
-                          {effectiveMonthlyConv.isConverted ? "≈ " : ""}
                           {effectiveMonthlyConv.formatted} / month effective (
                           {breakdown.totalUsers} users)
                         </p>
@@ -215,10 +211,9 @@ export default function DetailedPlanCard({
                 <dl className="mt-4 space-y-2 border-t border-white/15 pt-4 text-[12.5px]">
                   <div className="flex items-center justify-between gap-2">
                     <dt className="text-sky-100/80">
-                      Base plan ({selectedDuration.label}, 5 users)
+                      Base plan ({selectedDuration.label}, {INCLUDED_USERS} users)
                     </dt>
                     <dd className="font-bold text-white tabular-nums">
-                      {baseLocalized.isConverted ? "≈ " : ""}
                       {baseLocalized.totalDisplay}
                     </dd>
                   </div>
@@ -227,11 +222,7 @@ export default function DetailedPlanCard({
                       Extra users ({breakdown.additionalUsers} ×{" "}
                       {selectedDuration.duration} mo)
                     </dt>
-                    <dd className="font-bold text-white tabular-nums">
-                      {breakdown.additionalUsers === 0
-                        ? "Included FREE"
-                        : `${extraSubConv.isConverted ? "≈ " : ""}${extraSubConv.formatted}`}
-                    </dd>
+                   
                   </div>
                 </dl>
 
@@ -266,7 +257,6 @@ export default function DetailedPlanCard({
                   </div>
                 </div>
                 <span className="inline-flex w-fit items-center rounded-full bg-[#E6F9EE] px-3 py-1 text-[12px] font-extrabold text-[#0F5F35] tabular-nums">
-                  {extraPerUserMonthlyConv.isConverted ? "≈ " : ""}
                   {extraPerUserMonthlyConv.formatted} per extra user / month
                 </span>
               </div>
@@ -389,9 +379,7 @@ export default function DetailedPlanCard({
                         </div>
                       </div>
                       <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-extrabold text-[#1565D8] tabular-nums">
-                        {breakdown.additionalUsers === 0
-                          ? `${extraMonthlyConv.formatted}/mo`
-                          : `${extraMonthlyConv.isConverted ? "≈ " : ""}${extraMonthlyConv.formatted}/mo`}
+                        {extraMonthlyConv.formatted}/mo
                       </span>
                     </div>
                   </div>
@@ -409,7 +397,6 @@ export default function DetailedPlanCard({
                           Subscription ({selectedDuration.label})
                         </dt>
                         <dd className="font-bold text-[#0A2453] tabular-nums">
-                          {baseLocalized.isConverted ? "≈ " : ""}
                           {baseLocalized.totalDisplay}
                         </dd>
                       </div>
@@ -418,7 +405,6 @@ export default function DetailedPlanCard({
                           Monthly base equivalent
                         </dt>
                         <dd className="font-bold text-[#0A2453] tabular-nums">
-                          {baseLocalized.isConverted ? "≈ " : ""}
                           {baseLocalized.monthlyDisplay}/mo
                         </dd>
                       </div>
@@ -430,7 +416,7 @@ export default function DetailedPlanCard({
                         <dd className="font-bold text-[#0A2453] tabular-nums">
                           {breakdown.additionalUsers === 0
                             ? "Included"
-                            : `${extraMonthlyConv.isConverted ? "≈ " : ""}${extraMonthlyConv.formatted}/mo`}
+                            : `${extraMonthlyConv.formatted}/mo`}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-2">
@@ -440,7 +426,7 @@ export default function DetailedPlanCard({
                         <dd className="font-bold text-[#0A2453] tabular-nums">
                           {breakdown.additionalUsers === 0
                             ? "Included"
-                            : `${extraSubConv.isConverted ? "≈ " : ""}${extraSubConv.formatted}`}
+                            : extraSubConv.formatted}
                         </dd>
                       </div>
                       <div className="flex items-center justify-between gap-2 border-t border-[#E6EFFA] pt-2.5">
@@ -448,7 +434,6 @@ export default function DetailedPlanCard({
                           Total Payable
                         </dt>
                         <dd className="text-[1.15rem] font-extrabold text-[#1565D8] tabular-nums">
-                          {totalPayableConv.isConverted ? "≈ " : ""}
                           {totalPayableConv.formatted}
                         </dd>
                       </div>
@@ -491,7 +476,7 @@ export default function DetailedPlanCard({
                               >
                                 {exAdditional === 0
                                   ? "Included"
-                                  : `${exMonthlyConv.isConverted ? "≈ " : ""}${exMonthlyConv.formatted} extra/month`}
+                                  : `${exMonthlyConv.formatted} extra/month`}
                               </span>
                             </button>
                           </li>

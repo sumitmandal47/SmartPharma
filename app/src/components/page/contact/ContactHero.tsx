@@ -14,7 +14,7 @@ export default function ContactHero() {
               Reach out for product demos, branch quotations, onboarding guidance, or technical assistance from Infozy SMS.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3">
+          {/* <div className="flex flex-wrap gap-3">
             <div className="rounded-2xl border border-[#DCE8F8] bg-white px-5 py-3.5">
               <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#526582]">Typical Reply</p>
               <p className="mt-0.5 text-[15px] font-extrabold text-[#1565D8]">Within 1 Business Day</p>
@@ -23,7 +23,7 @@ export default function ContactHero() {
               <p className="text-xs font-bold uppercase tracking-[0.05em] text-[#526582]">Service Area</p>
               <p className="mt-0.5 text-[15px] font-extrabold text-[#0A2453]">Pan-India Cloud</p>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

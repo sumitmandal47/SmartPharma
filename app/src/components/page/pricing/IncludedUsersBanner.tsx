@@ -59,8 +59,7 @@ export default function IncludedUsersBanner({
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12.5px] font-extrabold text-[#0A2453] shadow-xs ring-1 ring-[#CFE2FA] tabular-nums">
                 <UserPlus size={14} className="text-[#1565D8]" />
-                Extra user: {extraRate.isConverted ? "≈ " : ""}
-                {extraRate.formatted} / user / mo
+                Extra user: {extraRate.formatted} / user / mo
               </span>
             </div>
           </div>

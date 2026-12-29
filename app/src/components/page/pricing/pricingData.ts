@@ -28,7 +28,7 @@ import {
 export type DurationId = 3 | 6 | 12;
 
 export const BASE_MONTHLY_RATE_INR = 2999;
-export const INCLUDED_USERS = 5;
+export const INCLUDED_USERS = 3;
 export const ADDITIONAL_USER_MONTHLY_INR = 500;
 export const MIN_TOTAL_USERS = INCLUDED_USERS;
 export const MAX_TOTAL_USERS = 50;
@@ -85,7 +85,7 @@ export const SUBSCRIPTION_DURATIONS: readonly SubscriptionDurationOption[] = [
 
 export const HERO_BENEFITS = [
   "All Essential Pharma Features Included",
-  "Up to 5 Users Included",
+  "Up to 3 Users Included",
   "Flexible Subscription Duration",
 ] as const;
 
@@ -135,14 +135,14 @@ export function calculateSubscriptionBreakdown(
 }
 
 export const ADDITIONAL_USER_EXAMPLES = [
+  { totalUsers: 3, label: "3 Users" },
+  { totalUsers: 4, label: "4 Users" },
   { totalUsers: 5, label: "5 Users" },
   { totalUsers: 6, label: "6 Users" },
-  { totalUsers: 7, label: "7 Users" },
   { totalUsers: 8, label: "8 Users" },
-  { totalUsers: 10, label: "10 Users" },
 ] as const;
 
-export const QUICK_USER_PRESETS = [5, 6, 7, 8, 10, 15] as const;
+export const QUICK_USER_PRESETS = [3, 4, 5, 6, 8, 10] as const;
 
 export interface LocalizedDurationPricing {
   monthlyDisplay: string;
@@ -374,11 +374,11 @@ export const PRICING_FAQS = [
   },
   {
     q: "How many users are included in my subscription?",
-    a: "Every Ultimate Plan subscription includes up to 5 user accounts FREE regardless of whether you select 3 Months, 6 Months, or 1 Year. Additional users beyond 5 are priced at ₹500 per extra user per month, multiplied by your selected subscription duration.",
+    a: "Every Ultimate Plan subscription includes up to 3 user accounts FREE regardless of whether you select 3 Months, 6 Months, or 1 Year. Additional users beyond 3 are priced at ₹500 per extra user per month, multiplied by your selected subscription duration.",
   },
   {
     q: "How is additional user pricing calculated?",
-    a: "We use the formula: additionalUsers = Math.max(0, totalUsers − 5), extraMonthlyCost = additionalUsers × ₹500, and extraSubscriptionCost = extraMonthlyCost × selectedDuration. For example, 7 users means 2 extra users = ₹1,000/month extra (₹3,000 for 3 months, ₹6,000 for 6 months, or ₹12,000 for 1 year).",
+    a: "We use the formula: additionalUsers = Math.max(0, totalUsers − 3), extraMonthlyCost = additionalUsers × ₹500, and extraSubscriptionCost = extraMonthlyCost × selectedDuration. For example, 5 users means 2 extra users = ₹1,000/month extra (₹3,000 for 3 months, ₹6,000 for 6 months, or ₹12,000 for 1 year).",
   },
   {
     q: "What are the exact subscription prices and savings?",
@@ -395,7 +395,7 @@ export const PRICING_FAQS = [
 ] as const;
 
 export const TRUST_BADGES = [
-  { label: "5 Users Included Free", icon: ShieldCheck },
+  { label: "3 Users Included Free", icon: ShieldCheck },
   { label: "Zero Feature Restrictions", icon: PackageCheck },
   { label: "Live Currency Support", icon: Cloud },
 ] as const;

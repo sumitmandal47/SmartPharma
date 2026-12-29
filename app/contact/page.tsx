@@ -4,12 +4,13 @@ import ContactInfoCards from "../src/components/page/contact/ContactInfoCards";
 import ContactFormsSection from "../src/components/page/contact/ContactFormsSection";
 import SupportDesks from "../src/components/page/contact/SupportDesks";
 import CoverageAndHours from "../src/components/page/contact/CoverageAndHours";
+import GlobalPresence from "@/components/contact/GlobalPresence";
 import ContactCta from "../src/components/page/contact/ContactCta";
 
 export const metadata: Metadata = {
   title: "Contact Us | Smart Pharma Network",
   description:
-    "Send a business inquiry, request a live software demo, reach sales or technical support, and view business hours for Smart Pharma Network.",
+    "Send a business inquiry, reach sales or technical support, and view business hours for Smart Pharma Network.",
 };
 
 export default function ContactPage() {
@@ -19,7 +20,8 @@ export default function ContactPage() {
       <ContactInfoCards />
       <ContactFormsSection />
       <SupportDesks />
-      <CoverageAndHours />
+      {/* <CoverageAndHours /> */}
+      <GlobalPresence />
       <ContactCta />
     </main>
   );

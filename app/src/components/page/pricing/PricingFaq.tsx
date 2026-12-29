@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { PRICING_FAQS } from "./pricingData";
+import { INCLUDED_USERS, PRICING_FAQS } from "./pricingData";
 
 export default function PricingFaq() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -19,7 +19,7 @@ export default function PricingFaq() {
             Frequently Asked Pricing Questions
           </h2>
           <p className="mt-2 text-[14.5px] text-[#455A79]">
-            Clear answers about the Smart Pharma Ultimate Plan, 5 included users,
+            Clear answers about the Smart Pharma Ultimate Plan, {INCLUDED_USERS} included users,
             additional user pricing, durations, and currencies.
           </p>
         </div>
