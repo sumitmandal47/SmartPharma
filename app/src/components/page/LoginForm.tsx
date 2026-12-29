@@ -341,16 +341,6 @@ export default function LoginForm() {
               )}
             </button>
           </form>
-                
-          <p className="mt-6 text-center text-[13.5px] text-[#526582]">
-            New to Smart Pharma Network?{" "}
-            <Link
-              href="/#cta"
-              className="font-bold text-[#1565D8] transition-colors hover:text-[#0E56C9]"
-            >
-              Get Started Free
-            </Link>
-          </p>
         </div>
       </motion.div>
     </main>

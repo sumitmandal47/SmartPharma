@@ -150,17 +150,6 @@ export default function Hero() {
             transition={{ duration: 0.5, delay: 0.24, ease: "easeOut" }}
             className="mt-8 flex flex-wrap items-center gap-3.5"
           >
-            <Link
-              href="#cta"
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-7 py-3.5 text-[15px] font-bold text-white shadow-[0_12px_26px_-8px_rgba(21,101,216,0.58)] transition-all hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(21,101,216,0.68)]"
-            >
-              Get Started Free
-              <ArrowRight
-                size={17}
-                className="transition-transform group-hover:translate-x-0.5"
-              />
-            </Link>
-
             <button
               type="button"
               onClick={() => setDemoOpen(true)}

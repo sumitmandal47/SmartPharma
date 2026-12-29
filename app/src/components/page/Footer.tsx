@@ -8,7 +8,7 @@ import BrandMark from "./BrandMark";
 const quickLinks = [
   { name: "Home", href: "#home" },
   { name: "Features", href: "#features" },
-  { name: "Pricing", href: "#cta" },
+  { name: "Pricing", href: "#pricing" },
   { name: "Contact", href: "#footer" },
 ];
 

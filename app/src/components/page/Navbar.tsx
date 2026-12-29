@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowRight,
   ChevronDown,
   Menu,
   Pill,
@@ -48,7 +47,7 @@ const navLinks = [
   { name: "Home", href: "/#home" },
   { name: "Features", href: "/#features" },
   { name: "Solutions", href: "/#solutions", dropdown: true },
-  { name: "Pricing", href: "/#cta" },
+  { name: "Pricing", href: "/#pricing" },
   { name: "About", href: "/#trusted" },
   { name: "Contact", href: "/#footer" },
 ];
@@ -233,16 +232,6 @@ export default function Navbar() {
             </span>
             Login
           </Link>
-          <Link
-            href="/#cta"
-            className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_8px_20px_-6px_rgba(21,101,216,0.55)] transition-all hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-6px_rgba(21,101,216,0.65)]"
-          >
-            Get Started Free
-            <ArrowRight
-              size={16}
-              className="transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
         </div>
 
         {/* Mobile Menu Trigger */}
@@ -297,14 +286,6 @@ export default function Navbar() {
                 >
                   <User size={15} className="text-[#1565D8]" />
                   Login
-                </Link>
-                <Link
-                  href="/#cta"
-                  onClick={() => setMenuOpen(false)}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-sm font-bold text-white shadow-sm"
-                >
-                  Get Started Free
-                  <ArrowRight size={15} />
                 </Link>
               </div>
             </nav>
