@@ -1,22 +1,18 @@
 import type { Metadata } from "next";
 import PricingInteractiveShell from "../src/components/page/pricing/PricingInteractiveShell";
-import PricingAddOns from "../src/components/page/pricing/PricingAddOns";
-import BillingInfo from "../src/components/page/pricing/BillingInfo";
 import PricingFaq from "../src/components/page/pricing/PricingFaq";
 import PricingCta from "../src/components/page/pricing/PricingCta";
 
 export const metadata: Metadata = {
-  title: "Pricing | Smart Pharma Network",
+  title: "Pricing – Smart Pharma Ultimate Plan | Smart Pharma Network",
   description:
-    "Explore illustrative Starter, Professional, and Enterprise subscription previews, detailed feature comparisons, add-on branch estimates, add-ons, and billing FAQs.",
+    "One powerful Smart Pharma Ultimate Plan to manage retail, wholesale, inventory, multiple companies and branches. Up to 5 users included free, ₹500 per extra user/month, and flexible 3, 6, or 12 month subscriptions.",
 };
 
 export default function PricingPage() {
   return (
     <main className="overflow-x-clip bg-white">
       <PricingInteractiveShell />
-      <PricingAddOns />
-      <BillingInfo />
       <PricingFaq />
       <PricingCta />
     </main>
