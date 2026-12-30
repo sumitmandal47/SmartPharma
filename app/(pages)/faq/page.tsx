@@ -1,6 +1,6 @@
+import FaqCta from "@/app/src/components/page/faq/FaqCta";
+import FaqInteractiveShell from "@/app/src/components/page/faq/FaqInteractiveShell";
 import type { Metadata } from "next";
-import FaqInteractiveShell from "../src/components/page/faq/FaqInteractiveShell";
-import FaqCta from "../src/components/page/faq/FaqCta";
 
 export const metadata: Metadata = {
   title: "FAQ | Smart Pharma Network",

@@ -1,7 +1,7 @@
+import PricingCta from "@/app/src/components/page/pricing/PricingCta";
+import PricingFaq from "@/app/src/components/page/pricing/PricingFaq";
+import PricingInteractiveShell from "@/app/src/components/page/pricing/PricingInteractiveShell";
 import type { Metadata } from "next";
-import PricingInteractiveShell from "../src/components/page/pricing/PricingInteractiveShell";
-import PricingFaq from "../src/components/page/pricing/PricingFaq";
-import PricingCta from "../src/components/page/pricing/PricingCta";
 
 export const metadata: Metadata = {
   title: "Pricing – Smart Pharma Ultimate Plan | Smart Pharma Network",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function PricingPage() {
   return (
     <main className="overflow-x-clip bg-white">
-      <PricingInteractiveShell />
+      <PricingInteractiveShell   />
       <PricingFaq />
       <PricingCta />
     </main>

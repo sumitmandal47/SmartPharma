@@ -1,5 +1,5 @@
+import LoginForm from "@/app/src/components/page/LoginForm";
 import type { Metadata } from "next";
-import LoginForm from "../src/components/page/LoginForm";
 
 export const metadata: Metadata = {
   title: "Login | Smart Pharma Network",

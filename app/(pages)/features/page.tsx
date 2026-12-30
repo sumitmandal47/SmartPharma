@@ -1,7 +1,7 @@
+import FeaturesCta from "@/app/src/components/page/features/FeaturesCta";
+import FeaturesExplorer from "@/app/src/components/page/features/FeaturesExplorer";
+import FeaturesHero from "@/app/src/components/page/features/FeaturesHero";
 import type { Metadata } from "next";
-import FeaturesHero from "../src/components/page/features/FeaturesHero";
-import FeaturesExplorer from "../src/components/page/features/FeaturesExplorer";
-import FeaturesCta from "../src/components/page/features/FeaturesCta";
 
 export const metadata: Metadata = {
   title: "Features | Smart Pharma Network",
