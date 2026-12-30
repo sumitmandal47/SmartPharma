@@ -21,6 +21,11 @@ const supportLinks = [
   { name: "Login", href: "/login" },
 ];
 
+const legalLinks = [
+  { name: "Privacy Policy", href: "/privacy-policy" },
+  { name: "Terms & Conditions", href: "/terms-and-conditions" },
+];
+
 const socialLinks = [
   {
     label: "LinkedIn",
@@ -117,6 +122,23 @@ export default function Footer() {
             </ul>
           </div>
 
+          {/* Legal */}
+          <div>
+            <h3 className="text-[14.5px] font-bold text-white">Legal</h3>
+            <ul className="mt-4 space-y-2.5 text-[13.5px] text-sky-100/80">
+              {legalLinks.map((link) => (
+                <li key={link.name}>
+                  <Link
+                    href={link.href}
+                    className="transition-colors hover:text-white"
+                  >
+                    {link.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
           {/* Stay Connected */}
           <div>
             <h3 className="text-[14.5px] font-bold text-white">
@@ -140,7 +162,17 @@ export default function Footer() {
         {/* Bottom Copyright Row */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-white/12 pt-6 text-[13px] text-sky-100/75 sm:flex-row">
           <p>© {year} Smart Pharma Network. All rights reserved.</p>
-        
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            {legalLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="transition-colors hover:text-white"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </footer>
