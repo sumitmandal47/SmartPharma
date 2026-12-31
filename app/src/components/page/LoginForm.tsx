@@ -2,7 +2,9 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import { authClient } from "@/lib/auth/auth-client";
 import {
   AlertCircle,
   ArrowLeft,
@@ -37,16 +39,16 @@ const highlights = [
 ];
 
 export default function LoginForm() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>(
     {}
   );
   const [status, setStatus] = useState<{
-    type: "success" | "info";
+    type: "success" | "info" | "error";
     message: string;
   } | null>(null);
 
@@ -62,8 +64,6 @@ export default function LoginForm() {
 
     if (!password) {
       nextErrors.password = "Password is required.";
-    } else if (password.length < 6) {
-      nextErrors.password = "Password must be at least 6 characters.";
     }
 
     setErrors(nextErrors);
@@ -77,13 +77,75 @@ export default function LoginForm() {
     if (!validate()) return;
 
     setIsSubmitting(true);
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    setIsSubmitting(false);
+    try {
+      const signInResult = await authClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+        rememberMe: true,
+      });
 
-    setStatus({
-      type: "success",
-      message: `Credentials validated for ${email.trim()}. Connect your authentication API to complete sign-in.`,
-    });
+      if (signInResult.error) {
+        setStatus({
+          type: "error",
+          message:
+            signInResult.error.message || "Invalid email address or password.",
+        });
+        return;
+      }
+
+      const meResponse = await fetch("/api/auth/me", {
+        method: "GET",
+        cache: "no-store",
+      });
+      const meData = (await meResponse.json().catch(() => null)) as {
+        authenticated?: boolean;
+        user?: { role?: string; organizationId?: string | null };
+      } | null;
+
+      if (!meResponse.ok || !meData?.authenticated || !meData.user) {
+        setStatus({
+          type: "error",
+          message: "Unable to verify your account session.",
+        });
+        return;
+      }
+const role = meData.user.role;
+if (role === "SUPER_ADMIN") {
+  await authClient.signOut();
+
+  setStatus({
+    type: "error",
+    message:
+      "Super Admin accounts cannot sign in here. Please use the Super Admin portal.",
+  });
+
+  return;
+}
+
+      if (!meData.user.organizationId) {
+        await authClient.signOut();
+        setStatus({
+          type: "error",
+          message:
+            "No pharmacy organization is linked to this account. Please contact support.",
+        });
+        return;
+      }
+
+      setStatus({
+        type: "success",
+        message: "Signed in successfully. Redirecting to your workspace...",
+      });
+      router.replace("/org/dashboard");
+      router.refresh();
+    } catch {
+      setStatus({
+        type: "error",
+        message: "Unable to connect to the authentication server.",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -297,7 +359,9 @@ export default function LoginForm() {
                 className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-3 text-[13px] font-medium leading-snug ${
                   status.type === "success"
                     ? "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]"
-                    : "border-[#BFDBFE] bg-[#EFF6FF] text-[#1E40AF]"
+                    : status.type === "error"
+                      ? "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
+                      : "border-[#BFDBFE] bg-[#EFF6FF] text-[#1E40AF]"
                 }`}
               >
                 {status.type === "success" ? (

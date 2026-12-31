@@ -1,0 +1,31 @@
+import { getServerSession } from "@/lib/auth/guards";
+import { getDefaultRedirectForRole } from "@/lib/auth/roles";
+
+export async function GET(request: Request) {
+  try {
+    const session = await getServerSession(request.headers);
+    if (!session) {
+      return Response.json({ authenticated: false, user: null }, { status: 401 });
+    }
+
+    return Response.json({
+      authenticated: true,
+      user: {
+        id: session.user.id,
+        name: session.user.name,
+        email: session.user.email,
+        role: session.user.role,
+        status: session.user.status,
+        organizationId: session.user.organizationId ?? null,
+        permissions: session.user.permissions,
+        redirectTo: getDefaultRedirectForRole(session.user.role),
+      },
+    });
+  } catch (error) {
+    console.error(
+      "[api/auth/me] Error:",
+      error instanceof Error ? error.message : "unknown error"
+    );
+    return Response.json({ error: "Failed to verify session." }, { status: 500 });
+  }
+}

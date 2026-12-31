@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import Navbar from "./src/components/page/Navbar";
-import Footer from "./src/components/page/Footer";
-import Preloader from "./src/components/page/Preloader";
+import { AppFooter, AppNavbar, AppPreloader } from "./src/components/page/AppChrome";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -39,10 +37,10 @@ export default function RootLayout({
   return (
     <html lang="en" className={plusJakartaSans.variable} data-scroll-behavior="smooth">
       <body className="min-h-screen overflow-x-hidden bg-[#f8fbff] text-[#0a2453]">
-         <Preloader />
-        <Navbar />
+        <AppPreloader />
+        <AppNavbar />
         {children}
-        <Footer />
+        <AppFooter />
       </body>
     </html>
   );
