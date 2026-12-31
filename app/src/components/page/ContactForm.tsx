@@ -36,6 +36,7 @@ interface ContactFormValues {
   phone: string;
   topic: InquiryTopic;
   message: string;
+  acceptedPolicy: boolean;
 }
 
 type ContactFormErrors = Partial<Record<keyof ContactFormValues, string>>;
@@ -55,6 +56,7 @@ const INITIAL_VALUES: ContactFormValues = {
   phone: "",
   topic: "Product Demo",
   message: "",
+  acceptedPolicy: false,
 };
 
 const INQUIRY_TOPICS: readonly InquiryTopic[] = [
@@ -160,6 +162,11 @@ export default function ContactForm() {
       nextErrors.message = "Please enter a short message.";
     } else if (trimmedMessage.length < 10) {
       nextErrors.message = "Message must be at least 10 characters.";
+    }
+
+    if (!values.acceptedPolicy) {
+      nextErrors.acceptedPolicy =
+        "Please agree to the Privacy Policy and Terms & Conditions.";
     }
 
     setErrors(nextErrors);
@@ -596,6 +603,62 @@ export default function ContactForm() {
                     >
                       <AlertCircle size={13} />
                       {errors.message}
+                    </p>
+                  )}
+                </div>
+
+                {/* Consent Checkbox */}
+                <div>
+                  <label
+                    htmlFor="contact-policy"
+                    className="flex cursor-pointer items-start gap-2.5 text-[13px] font-medium leading-[1.5] text-[#304769]"
+                  >
+                    <input
+                      id="contact-policy"
+                      name="acceptedPolicy"
+                      type="checkbox"
+                      checked={values.acceptedPolicy}
+                      onChange={(e) =>
+                        updateField("acceptedPolicy", e.target.checked)
+                      }
+                      aria-invalid={Boolean(errors.acceptedPolicy)}
+                      aria-describedby={
+                        errors.acceptedPolicy
+                          ? "contact-policy-error"
+                          : undefined
+                      }
+                      className={`mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#1565D8] focus:ring-2 ${
+                        errors.acceptedPolicy
+                          ? "border-[#DC2626] focus:ring-[#DC2626]/20"
+                          : "border-[#B6D2F7] text-[#1565D8] focus:ring-[#1565D8]/20"
+                      }`}
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <Link
+                        href="/privacy-policy"
+                        className="font-semibold text-[#1565D8] underline-offset-2 transition-colors hover:text-[#0E56C9] hover:underline"
+                      >
+                        Privacy Policy
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/terms-and-conditions"
+                        className="font-semibold text-[#1565D8] underline-offset-2 transition-colors hover:text-[#0E56C9] hover:underline"
+                      >
+                        Terms &amp; Conditions
+                      </Link>{" "}
+                      and consent to be contacted regarding my inquiry.{" "}
+                      <span className="text-[#DC2626]">*</span>
+                    </span>
+                  </label>
+                  {errors.acceptedPolicy && (
+                    <p
+                      id="contact-policy-error"
+                      className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-[#DC2626]"
+                    >
+                      <AlertCircle size={13} />
+                      {errors.acceptedPolicy}
                     </p>
                   )}
                 </div>

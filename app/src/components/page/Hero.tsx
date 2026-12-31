@@ -54,7 +54,7 @@ export default function Hero() {
         <div className="relative h-full w-full">
           <Image
             src="/images/hero-pharmacist.jpg"
-            alt="Smiling pharmacist in modern pharmacy"
+            alt="Smiling pharmacist in modern pharmacy"   
             fill
             priority
             sizes="100vw"

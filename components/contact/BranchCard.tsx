@@ -70,22 +70,7 @@ export default function BranchCard({
           </div>
         </div>
 
-        {mapHref && (
-          <a
-            href={mapHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={mapAriaLabel ?? `Open directions to ${country} office on Google Maps`}
-            title="Get directions on Google Maps"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#E6E8F2] bg-[#F8F7FC] text-[#5B21B6] transition-all duration-200 hover:border-[#6D28D9] hover:bg-[#6D28D9] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D28D9] focus-visible:ring-offset-2"
-          >
-            <ArrowUpRight
-              size={17}
-              strokeWidth={2.2}
-              className="transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
-            />
-          </a>
-        )}
+       
       </div>
 
       {/* Main Content */}

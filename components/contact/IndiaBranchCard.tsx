@@ -80,19 +80,7 @@ export default function IndiaBranchCard({ branch }: IndiaBranchCardProps) {
                 <address className="mt-4 select-text break-words text-[14.5px] not-italic font-medium leading-[1.65] text-[#1E293B]">
                   {office.address}
                 </address>
-              </div>
-
-              <div className="mt-5">
-                <a
-                  href={mapUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#6D28D9] transition-colors hover:text-[#4C1D95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6D28D9] focus-visible:ring-offset-2 rounded-md"
-                >
-                  Get Directions
-                  <ArrowUpRight size={15} strokeWidth={2.2} aria-hidden="true" />
-                </a>
-              </div>
+              </div>  
             </div>
           );
         })}

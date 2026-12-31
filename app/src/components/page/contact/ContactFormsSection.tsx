@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Building2,
@@ -19,6 +20,7 @@ interface FormState {
   email: string;
   phone: string;
   message: string;
+  acceptedPolicy: boolean;
 }
 
 const INITIAL_FORM: FormState = {
@@ -27,6 +29,7 @@ const INITIAL_FORM: FormState = {
   email: "",
   phone: "",
   message: "",
+  acceptedPolicy: false,
 };
 
 export default function ContactFormsSection() {
@@ -54,6 +57,10 @@ export default function ContactFormsSection() {
     }
     if (form.message.trim().length < 10) {
       next.message = "Please enter at least 10 characters.";
+    }
+    if (!form.acceptedPolicy) {
+      next.acceptedPolicy =
+        "Please agree to the Privacy Policy and Terms & Conditions.";
     }
     setErrors(next);
     return Object.keys(next).length === 0;
@@ -203,6 +210,53 @@ export default function ContactFormsSection() {
                     className="mt-1.5 w-full resize-y rounded-xl border border-[#D4E3F6] bg-[#F9FCFF] px-3.5 py-2.5 text-[14px] text-[#0A2453] outline-none focus:border-[#1565D8] focus:bg-white"
                   />
                   {errors.message && <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-[#DC2626]"><AlertCircle size={12} />{errors.message}</p>}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="c-policy"
+                    className="flex cursor-pointer items-start gap-2.5 text-[13px] font-medium leading-[1.5] text-[#304769]"
+                  >
+                    <input
+                      id="c-policy"
+                      name="acceptedPolicy"
+                      type="checkbox"
+                      checked={form.acceptedPolicy}
+                      onChange={(e) => update("acceptedPolicy", e.target.checked)}
+                      aria-invalid={Boolean(errors.acceptedPolicy)}
+                      aria-describedby={
+                        errors.acceptedPolicy ? "c-policy-error" : undefined
+                      }
+                      className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-[#B6D2F7] text-[#1565D8] accent-[#1565D8] focus:ring-2 focus:ring-[#1565D8]/20"
+                    />
+                    <span>
+                      I agree to the{" "}
+                      <Link
+                        href="/privacy-policy"
+                        className="font-semibold text-[#1565D8] underline-offset-2 transition-colors hover:text-[#0E56C9] hover:underline"
+                      >
+                        Privacy Policy
+                      </Link>{" "}
+                      and{" "}
+                      <Link
+                        href="/terms-and-conditions"
+                        className="font-semibold text-[#1565D8] underline-offset-2 transition-colors hover:text-[#0E56C9] hover:underline"
+                      >
+                        Terms &amp; Conditions
+                      </Link>{" "}
+                      and consent to be contacted regarding my inquiry.{" "}
+                      <span className="text-[#DC2626]">*</span>
+                    </span>
+                  </label>
+                  {errors.acceptedPolicy && (
+                    <p
+                      id="c-policy-error"
+                      className="mt-1 flex items-center gap-1 text-xs font-semibold text-[#DC2626]"
+                    >
+                      <AlertCircle size={12} />
+                      {errors.acceptedPolicy}
+                    </p>
+                  )}
                 </div>
 
                 <button

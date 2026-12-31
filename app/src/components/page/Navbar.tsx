@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
-  Mail,
   Menu,
   Pill,
   ShoppingCart,
@@ -63,8 +62,6 @@ const navLinks: NavLink[] = [
 export default function Navbar() {
   const pathname = usePathname();
   const isLoginPage = pathname === "/login" || pathname.startsWith("/login/");
-  const isContactPage =
-    pathname === "/contact" || pathname.startsWith("/contact/");
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -282,21 +279,6 @@ export default function Navbar() {
         {/* Right Actions */}
         <div className="hidden items-center gap-3 lg:flex">
           <Link
-            href="/contact"
-            aria-current={isContactPage ? "page" : undefined}
-            onClick={closeMenus}
-            className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-[14px] font-bold transition-all ${
-              isContactPage
-                ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
-                : "border-[#D4E4F8] bg-[#EEF5FF] text-[#0A2453] hover:border-[#B6D2F7] hover:bg-[#E1EEFF]"
-            }`}
-          >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1565D8] text-white">
-              <Mail size={12} strokeWidth={2.5} />
-            </span>
-            Contact
-          </Link>
-          <Link
             href="/login"
             aria-current={isLoginPage ? "page" : undefined}
             onClick={closeMenus}
@@ -443,21 +425,7 @@ export default function Navbar() {
                 );
               })}
               <div className="mt-3 flex flex-col gap-2.5 border-t border-[#E6EFFA] pt-4 sm:flex-row">
-                <Link
-                  href="/contact"
-                  aria-current={isContactPage ? "page" : undefined}
-                  onClick={closeMenus}
-                  className={`inline-flex flex-1 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-all ${
-                    isContactPage
-                      ? "border-[#1565D8] bg-[#E1EEFF] text-[#1565D8]"
-                      : "border-[#D4E4F8] bg-[#EEF5FF] text-[#0A2453] hover:border-[#B6D2F7] hover:bg-[#E1EEFF]"
-                  }`}
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#1565D8] text-white">
-                    <Mail size={12} strokeWidth={2.5} />
-                  </span>
-                  Contact
-                </Link>
+               
                 <Link
                   href="/login"
                   aria-current={isLoginPage ? "page" : undefined}
