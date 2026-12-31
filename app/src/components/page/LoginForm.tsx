@@ -288,17 +288,7 @@ export default function LoginForm() {
                 </p>
               )}
             </div>
-
-            {/* Remember Me */}
-            <label className="flex w-fit cursor-pointer items-center gap-2.5 text-[13.5px] font-medium text-[#304769]">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded border-[#B6D2F7] text-[#1565D8] accent-[#1565D8] focus:ring-[#1565D8]"
-              />
-              Remember me on this device
-            </label>
+          
 
             {/* Status Feedback */}
             {status && (
