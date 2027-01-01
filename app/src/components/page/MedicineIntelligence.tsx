@@ -1,16 +1,62 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import axios from "axios";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
   CheckCircle2,
   Clock,
+  Loader2,
   MapPin,
   Phone,
   Search,
   X,
 } from "lucide-react";
+
+interface ApiMedicineSalt {
+  name: string;
+  strength: string;
+  unit: string;
+}
+
+interface ApiMedicine {
+  id: string;
+  brandName: string;
+  genericName: string;
+  manufacturer: string;
+  dosageForm: string;
+  packSize: string;
+  salts: ApiMedicineSalt[];
+  schedule: "OTC" | "H" | "H1" | "X";
+  rxRequired: boolean;
+  hsnCode: string;
+  gstPercent: number;
+  mrp: number;
+  barcode?: string | null;
+  status: string;
+}
+
+interface ApiMedicineSearchResponse {
+  medicines: ApiMedicine[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+interface ApiAlternativesResponse {
+  medicine: ApiMedicine;
+  saltSignature: string;
+  alternatives: ApiMedicine[];
+}
+
+interface AlternativeChip {
+  id?: string;
+  name: string;
+}
 
 interface MedicineItem {
   id: string;
@@ -18,7 +64,8 @@ interface MedicineItem {
   composition: string;
   manufacturer: string;
   category: string;
-  alternatives: string[];
+  alternatives: AlternativeChip[];
+  source: "api" | "preview";
 }
 
 interface StockistPin {
@@ -36,14 +83,15 @@ interface StockistPin {
   y: number; // percentage on map
 }
 
-const MEDICINES: MedicineItem[] = [
+const PREVIEW_MEDICINES: MedicineItem[] = [
   {
     id: "paracetamol-500",
     name: "Paracetamol 500mg",
     composition: "Paracetamol 500mg",
     manufacturer: "Cipla Ltd.",
     category: "Analgesic & Antipyretic",
-    alternatives: ["Crocin", "Calpol", "Dolo 650"],
+    alternatives: [{ name: "Crocin" }, { name: "Calpol" }, { name: "Dolo 650" }],
+    source: "preview",
   },
   {
     id: "crocin",
@@ -51,7 +99,12 @@ const MEDICINES: MedicineItem[] = [
     composition: "Paracetamol 500mg (Optizorb)",
     manufacturer: "Haleon India",
     category: "Analgesic & Antipyretic",
-    alternatives: ["Paracetamol 500mg", "Calpol", "Dolo 650"],
+    alternatives: [
+      { name: "Paracetamol 500mg" },
+      { name: "Calpol" },
+      { name: "Dolo 650" },
+    ],
+    source: "preview",
   },
   {
     id: "calpol",
@@ -59,7 +112,12 @@ const MEDICINES: MedicineItem[] = [
     composition: "Paracetamol 500mg IP",
     manufacturer: "GSK Pharmaceuticals",
     category: "Analgesic & Antipyretic",
-    alternatives: ["Paracetamol 500mg", "Crocin", "Dolo 650"],
+    alternatives: [
+      { name: "Paracetamol 500mg" },
+      { name: "Crocin" },
+      { name: "Dolo 650" },
+    ],
+    source: "preview",
   },
   {
     id: "dolo-650",
@@ -67,7 +125,12 @@ const MEDICINES: MedicineItem[] = [
     composition: "Paracetamol 650mg IP",
     manufacturer: "Micro Labs Ltd.",
     category: "Analgesic & Antipyretic",
-    alternatives: ["Paracetamol 500mg", "Crocin", "Calpol"],
+    alternatives: [
+      { name: "Paracetamol 500mg" },
+      { name: "Crocin" },
+      { name: "Calpol" },
+    ],
+    source: "preview",
   },
   {
     id: "azithromycin-500",
@@ -75,7 +138,12 @@ const MEDICINES: MedicineItem[] = [
     composition: "Azithromycin Dihydrate 500mg",
     manufacturer: "Sun Pharma",
     category: "Macrolide Antibiotic",
-    alternatives: ["Azee 500", "Zithromax", "Azithral 500"],
+    alternatives: [
+      { name: "Azee 500" },
+      { name: "Zithromax" },
+      { name: "Azithral 500" },
+    ],
+    source: "preview",
   },
   {
     id: "pantoprazole-40",
@@ -83,9 +151,54 @@ const MEDICINES: MedicineItem[] = [
     composition: "Pantoprazole Sodium 40mg",
     manufacturer: "Alkem Laboratories",
     category: "Proton Pump Inhibitor",
-    alternatives: ["Pan 40", "Pantocid 40", "Pantodac 40"],
+    alternatives: [
+      { name: "Pan 40" },
+      { name: "Pantocid 40" },
+      { name: "Pantodac 40" },
+    ],
+    source: "preview",
   },
 ];
+
+function formatSaltsComposition(med: ApiMedicine): string {
+  if (med.salts && med.salts.length > 0) {
+    return med.salts
+      .map((s) => `${s.name} ${s.strength}${s.unit}`.trim())
+      .join(" + ");
+  }
+  return med.genericName;
+}
+
+function mapApiMedicine(
+  med: ApiMedicine,
+  alternatives: AlternativeChip[] = []
+): MedicineItem {
+  return {
+    id: med.id,
+    name: med.brandName,
+    composition: formatSaltsComposition(med),
+    manufacturer: med.manufacturer,
+    category: `${med.dosageForm} · Schedule ${med.schedule}`,
+    alternatives,
+    source: "api",
+  };
+}
+
+function findPreviewMatches(term: string): MedicineItem[] {
+  const trimmed = term.trim().toLowerCase();
+  if (!trimmed) return [];
+  return PREVIEW_MEDICINES.filter(
+    (m) =>
+      m.name.toLowerCase().includes(trimmed) ||
+      m.composition.toLowerCase().includes(trimmed) ||
+      m.manufacturer.toLowerCase().includes(trimmed)
+  ).slice(0, 5);
+}
+
+const apiClient = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+});
 
 const STOCKISTS: StockistPin[] = [
   {
@@ -163,58 +276,226 @@ const STOCKISTS: StockistPin[] = [
 export default function MedicineIntelligence() {
   const [query, setQuery] = useState("");
   const [selectedMedicine, setSelectedMedicine] = useState<MedicineItem>(
-    MEDICINES[0]
+    PREVIEW_MEDICINES[0]
   );
+  const [suggestions, setSuggestions] = useState<MedicineItem[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [isLoadingAlternatives, setIsLoadingAlternatives] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [searchMessage, setSearchMessage] = useState<string | null>(null);
+  const [hasSearchedApi, setHasSearchedApi] = useState(false);
   const [selectedStockist, setSelectedStockist] = useState<StockistPin>(
     STOCKISTS[0]
   );
   const [detailsOpen, setDetailsOpen] = useState(false);
 
-  const suggestions = useMemo(() => {
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) return [];
-    return MEDICINES.filter(
-      (m) =>
-        m.name.toLowerCase().includes(trimmed) ||
-        m.composition.toLowerCase().includes(trimmed) ||
-        m.manufacturer.toLowerCase().includes(trimmed)
-    ).slice(0, 4);
-  }, [query]);
+  const searchAbortRef = useRef<AbortController | null>(null);
+  const alternativesAbortRef = useRef<AbortController | null>(null);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = query.trim().toLowerCase();
-    if (!trimmed) {
-      setSelectedMedicine(MEDICINES[0]);
-      return;
-    }
-    const found = MEDICINES.find(
-      (m) =>
-        m.name.toLowerCase().includes(trimmed) ||
-        m.composition.toLowerCase().includes(trimmed) ||
-        m.manufacturer.toLowerCase().includes(trimmed)
-    );
-    if (found) {
-      setSelectedMedicine(found);
-      setQuery(found.name);
+  useEffect(() => {
+    return () => {
+      searchAbortRef.current?.abort();
+      alternativesAbortRef.current?.abort();
+    };
+  }, []);
+
+  const loadAlternativesForMedicine = async (med: MedicineItem) => {
+    if (med.source !== "api") return;
+
+    alternativesAbortRef.current?.abort();
+    const controller = new AbortController();
+    alternativesAbortRef.current = controller;
+    setIsLoadingAlternatives(true);
+
+    try {
+      const { data } = await apiClient.get<ApiAlternativesResponse>(
+        `/medicines/${encodeURIComponent(med.id)}/alternatives`,
+        { signal: controller.signal }
+      );
+
+      const chips: AlternativeChip[] = data.alternatives.slice(0, 6).map((alt) => ({
+        id: alt.id,
+        name: alt.brandName,
+      }));
+
+      setSelectedMedicine((prev) =>
+        prev.id === med.id ? { ...prev, alternatives: chips } : prev
+      );
+    } catch (error) {
+      if (axios.isCancel(error)) return;
+      // Keep the selected medicine visible even if alternatives fail to load
+    } finally {
+      if (alternativesAbortRef.current === controller) {
+        setIsLoadingAlternatives(false);
+      }
     }
   };
 
-  const handleSelectAlternative = (altName: string) => {
-    const found = MEDICINES.find((m) =>
-      m.name.toLowerCase().includes(altName.toLowerCase().split(" ")[0])
+  const selectMedicine = (med: MedicineItem) => {
+    setSelectedMedicine(med);
+    setQuery(med.name);
+    setShowDropdown(false);
+    setSearchMessage(null);
+    if (med.source === "api") {
+      void loadAlternativesForMedicine(med);
+    }
+  };
+
+  const runMedicineSearch = async (
+    term: string,
+    options: { selectFirst: boolean }
+  ) => {
+    const trimmed = term.trim();
+    if (!trimmed) {
+      setSuggestions([]);
+      setShowDropdown(false);
+      setHasSearchedApi(false);
+      setSearchMessage(null);
+      if (options.selectFirst) {
+        setSelectedMedicine(PREVIEW_MEDICINES[0]);
+      }
+      return;
+    }
+
+    searchAbortRef.current?.abort();
+    const controller = new AbortController();
+    searchAbortRef.current = controller;
+    setIsSearching(true);
+    setSearchMessage(null);
+
+    try {
+      const { data } = await apiClient.get<ApiMedicineSearchResponse>(
+        "/medicines/search",
+        {
+          params: { q: trimmed, limit: 6 },
+          signal: controller.signal,
+        }
+      );
+
+      const mapped = data.medicines.map((m) => mapApiMedicine(m));
+      setSuggestions(mapped);
+      setHasSearchedApi(true);
+
+      if (options.selectFirst) {
+        if (mapped.length > 0) {
+          selectMedicine(mapped[0]);
+        } else {
+          setShowDropdown(true);
+          setSearchMessage("No active medicines found matching your search.");
+        }
+      } else {
+        setShowDropdown(true);
+      }
+    } catch (error) {
+      if (axios.isCancel(error)) return;
+
+      const status = axios.isAxiosError(error)
+        ? error.response?.status
+        : undefined;
+
+      if (status === 401 || status === 403) {
+        const previewMatches = findPreviewMatches(trimmed);
+        setSuggestions(previewMatches);
+        setHasSearchedApi(false);
+        setSearchMessage(
+          "Sign in with a pharmacy account to search the live catalog. Showing preview data."
+        );
+        if (options.selectFirst && previewMatches.length > 0) {
+          selectMedicine(previewMatches[0]);
+        } else {
+          setShowDropdown(previewMatches.length > 0);
+        }
+        return;
+      }
+
+      const apiError =
+        axios.isAxiosError<{ error?: string }>(error) &&
+        error.response?.data?.error
+          ? error.response.data.error
+          : "Unable to reach medicine catalog right now.";
+      setSuggestions([]);
+      setHasSearchedApi(false);
+      setShowDropdown(false);
+      setSearchMessage(apiError);
+    } finally {
+      if (searchAbortRef.current === controller) {
+        setIsSearching(false);
+      }
+    }
+  };
+
+  // Debounced live search as the user types
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      searchAbortRef.current?.abort();
+      return;
+    }
+
+    if (trimmed.toLowerCase() === selectedMedicine.name.toLowerCase()) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      void runMedicineSearch(trimmed, { selectFirst: false });
+    }, 300);
+
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
+  const handleQueryChange = (value: string) => {
+    setQuery(value);
+    if (!value.trim()) {
+      searchAbortRef.current?.abort();
+      setSuggestions([]);
+      setShowDropdown(false);
+      setHasSearchedApi(false);
+      setSearchMessage(null);
+      setIsSearching(false);
+    }
+  };
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    void runMedicineSearch(query, { selectFirst: true });
+  };
+
+  const handleSelectAlternative = async (alt: AlternativeChip) => {
+    if (alt.id) {
+      setIsLoadingAlternatives(true);
+      try {
+        const { data } = await apiClient.get<{ medicine: ApiMedicine }>(
+          `/medicines/${encodeURIComponent(alt.id)}`
+        );
+        const mapped = mapApiMedicine(data.medicine);
+        selectMedicine(mapped);
+        return;
+      } catch (error) {
+        if (axios.isCancel(error)) return;
+        setSearchMessage("Could not load details for selected alternative.");
+      } finally {
+        setIsLoadingAlternatives(false);
+      }
+      return;
+    }
+
+    const found = PREVIEW_MEDICINES.find((m) =>
+      m.name.toLowerCase().includes(alt.name.toLowerCase().split(" ")[0])
     );
     if (found) {
-      setSelectedMedicine(found);
-      setQuery(found.name);
+      selectMedicine(found);
     } else {
       setSelectedMedicine({
-        id: altName.toLowerCase().replace(/\s+/g, "-"),
-        name: altName,
+        id: alt.name.toLowerCase().replace(/\s+/g, "-"),
+        name: alt.name,
         composition: selectedMedicine.composition,
         manufacturer: "Verified Partner Lab",
         category: selectedMedicine.category,
-        alternatives: MEDICINES[0].alternatives.filter((a) => a !== altName),
+        alternatives: PREVIEW_MEDICINES[0].alternatives.filter(
+          (a) => a.name !== alt.name
+        ),
+        source: "preview",
       });
     }
   };
@@ -261,24 +542,39 @@ export default function MedicineIntelligence() {
                   <input
                     type="text"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => handleQueryChange(e.target.value)}
                     placeholder="Search medicine name..."
                     aria-label="Search medicine name"
                     className="min-w-0 flex-1 bg-transparent px-3 py-2 text-[14px] font-medium text-[#0A2453] outline-none placeholder:text-[#7A8EA9]"
                   />
                   <button
                     type="submit"
-                    className="rounded-lg bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition hover:brightness-105 cursor-pointer"
+                    disabled={isSearching}
+                    className="inline-flex min-w-[84px] items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#1565D8] to-[#1D74ED] px-5 py-2.5 text-[13.5px] font-bold text-white shadow-sm transition hover:brightness-105 disabled:opacity-75 cursor-pointer"
                   >
-                    Search
+                    {isSearching ? (
+                      <>
+                        <Loader2 size={14} className="animate-spin" />
+                        <span>Search</span>
+                      </>
+                    ) : (
+                      "Search"
+                    )}
                   </button>
                 </form>
 
+                {searchMessage && (
+                  <p className="mt-2 text-[12px] font-medium text-[#526582]">
+                    {searchMessage}
+                  </p>
+                )}
+
                 {/* Live Autocomplete Dropdown */}
                 <AnimatePresence>
-                  {suggestions.length > 0 &&
+                  {showDropdown &&
                     query.trim().toLowerCase() !==
-                      selectedMedicine.name.toLowerCase() && (
+                      selectedMedicine.name.toLowerCase() &&
+                    (suggestions.length > 0 || (hasSearchedApi && !isSearching)) && (
                       <motion.ul
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -286,25 +582,28 @@ export default function MedicineIntelligence() {
                         transition={{ duration: 0.14 }}
                         className="absolute inset-x-0 top-full z-30 mt-2 overflow-hidden rounded-xl border border-[#DCE8F8] bg-white py-1.5 shadow-xl"
                       >
-                        {suggestions.map((med) => (
-                          <li key={med.id}>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setSelectedMedicine(med);
-                                setQuery(med.name);
-                              }}
-                              className="flex w-full items-center justify-between px-4 py-2 text-left text-sm transition hover:bg-[#EEF5FF] cursor-pointer"
-                            >
-                              <span className="font-bold text-[#0A2453]">
-                                {med.name}
-                              </span>
-                              <span className="text-xs font-medium text-[#526582]">
-                                {med.manufacturer}
-                              </span>
-                            </button>
+                        {suggestions.length > 0 ? (
+                          suggestions.map((med) => (
+                            <li key={med.id}>
+                              <button
+                                type="button"
+                                onClick={() => selectMedicine(med)}
+                                className="flex w-full items-center justify-between gap-3 px-4 py-2 text-left text-sm transition hover:bg-[#EEF5FF] cursor-pointer"
+                              >
+                                <span className="truncate font-bold text-[#0A2453]">
+                                  {med.name}
+                                </span>
+                                <span className="shrink-0 text-xs font-medium text-[#526582]">
+                                  {med.manufacturer}
+                                </span>
+                              </button>
+                            </li>
+                          ))
+                        ) : (
+                          <li className="px-4 py-2.5 text-center text-xs font-medium text-[#526582]">
+                            No active medicines found for &ldquo;{query.trim()}&rdquo;
                           </li>
-                        ))}
+                        )}
                       </motion.ul>
                     )}
                 </AnimatePresence>
@@ -427,20 +726,34 @@ export default function MedicineIntelligence() {
 
                   {/* Alternatives */}
                   <div className="mt-4">
-                    <p className="text-[12.5px] font-extrabold text-[#0A2453]">
+                    <p className="flex items-center gap-2 text-[12.5px] font-extrabold text-[#0A2453]">
                       Alternatives
+                      {isLoadingAlternatives && (
+                        <Loader2
+                          size={12}
+                          className="animate-spin text-[#1565D8]"
+                        />
+                      )}
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-2">
-                      {selectedMedicine.alternatives.map((alt) => (
-                        <button
-                          key={alt}
-                          type="button"
-                          onClick={() => handleSelectAlternative(alt)}
-                          className="rounded-full bg-[#EBF3FF] px-3.5 py-1.5 text-[12px] font-bold text-[#1455B8] ring-1 ring-[#D4E5FC] transition hover:bg-[#1565D8] hover:text-white hover:ring-[#1565D8] cursor-pointer"
-                        >
-                          {alt}
-                        </button>
-                      ))}
+                      {selectedMedicine.alternatives.length > 0 ? (
+                        selectedMedicine.alternatives.map((alt) => (
+                          <button
+                            key={alt.id ?? alt.name}
+                            type="button"
+                            onClick={() => void handleSelectAlternative(alt)}
+                            className="rounded-full bg-[#EBF3FF] px-3.5 py-1.5 text-[12px] font-bold text-[#1455B8] ring-1 ring-[#D4E5FC] transition hover:bg-[#1565D8] hover:text-white hover:ring-[#1565D8] cursor-pointer"
+                          >
+                            {alt.name}
+                          </button>
+                        ))
+                      ) : (
+                        <span className="text-[12px] font-medium text-[#526582]">
+                          {isLoadingAlternatives
+                            ? "Finding matching salts..."
+                            : "No matching alternatives found"}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </motion.div>
