@@ -25,10 +25,9 @@ export async function GET(request: Request) {
     const orgObjectId = new mongoose.Types.ObjectId(orgId);
 
     const branchQuery: Record<string, unknown> = { organizationId: orgObjectId };
-    if (
-      session.user.role !== "ORGANIZATION_ADMIN" &&
-      session.user.branchIds.length > 0
-    ) {
+    if (session.user.role !== "ORGANIZATION_ADMIN") {
+      // Strictly scope BRANCH_MANAGER and STAFF to their explicitly assigned branches.
+      // Empty branchIds MUST return zero branches rather than leaking all org branches.
       const validIds = session.user.branchIds
         .filter((id) => mongoose.Types.ObjectId.isValid(id))
         .map((id) => new mongoose.Types.ObjectId(id));

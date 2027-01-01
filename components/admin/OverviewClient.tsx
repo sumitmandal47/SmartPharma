@@ -143,7 +143,7 @@ export default function OverviewClient({
         <div className="flex flex-wrap gap-2.5">
           {isSuperAdmin && (
             <Link
-              href="/admin/dashboard/admins"
+              href="/super-admin/dashboard/admins"
               className="inline-flex items-center gap-1.5 rounded-full border border-[#DCE8F8] bg-white px-4 py-2 text-xs font-bold text-[#0A2453] transition hover:border-[#1565D8] hover:text-[#1565D8]"
             >
               Manage Admins
@@ -152,7 +152,7 @@ export default function OverviewClient({
           )}
           {(isSuperAdmin || permissions.includes("organizations:create")) && (
             <Link
-              href="/admin/dashboard/organizations"
+              href="/super-admin/dashboard/organizations"
               className="inline-flex items-center gap-1.5 rounded-full bg-[#1565D8] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#0E56C9]"
             >
               Onboard Organization
@@ -215,7 +215,7 @@ export default function OverviewClient({
                   </h2>
                 </div>
                 <Link
-                  href="/admin/dashboard/audit-logs"
+                  href="/super-admin/dashboard/audit-logs"
                   className="text-xs font-bold text-[#1565D8] hover:underline"
                 >
                   View all

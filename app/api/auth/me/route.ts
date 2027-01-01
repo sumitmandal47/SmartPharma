@@ -1,5 +1,8 @@
 import { getServerSession } from "@/lib/auth/guards";
-import { getDefaultRedirectForRole } from "@/lib/auth/roles";
+import {
+  getDefaultRedirectForRole,
+  getLoginPathForRole,
+} from "@/lib/auth/roles";
 
 export async function GET(request: Request) {
   try {
@@ -10,6 +13,8 @@ export async function GET(request: Request) {
 
     return Response.json({
       authenticated: true,
+      impersonatedBy: session.impersonatedBy ?? null,
+      impersonator: session.impersonator ?? null,
       user: {
         id: session.user.id,
         name: session.user.name,
@@ -17,8 +22,10 @@ export async function GET(request: Request) {
         role: session.user.role,
         status: session.user.status,
         organizationId: session.user.organizationId ?? null,
+        branchIds: session.user.branchIds,
         permissions: session.user.permissions,
         redirectTo: getDefaultRedirectForRole(session.user.role),
+        loginPath: getLoginPathForRole(session.user.role),
       },
     });
   } catch (error) {

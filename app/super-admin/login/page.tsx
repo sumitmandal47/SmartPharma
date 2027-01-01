@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getServerSession } from "@/lib/auth/guards";
+import { isSuperAdmin } from "@/lib/auth/roles";
 import PlatformLoginForm from "@/components/admin/PlatformLoginForm";
 
 export const metadata: Metadata = {
@@ -11,10 +12,16 @@ export const metadata: Metadata = {
 
 async function SuperAdminLoginGate() {
   const session = await getServerSession();
-  if (session?.user.role === "SUPER_ADMIN") {
-    redirect("/admin/dashboard");
+  if (session && isSuperAdmin(session.user.role)) {
+    redirect("/super-admin/dashboard");
   }
-  return <PlatformLoginForm mode="super-admin" />;
+
+  const warning =
+    session && !isSuperAdmin(session.user.role)
+      ? "You are currently signed in with a non-Super Admin account. Only the Platform Super Admin can access this portal."
+      : null;
+
+  return <PlatformLoginForm mode="super-admin" sessionWarning={warning} />;
 }
 
 export default function SuperAdminLoginPage() {

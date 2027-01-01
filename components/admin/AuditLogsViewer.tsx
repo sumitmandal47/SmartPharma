@@ -1,7 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AlertCircle, Loader2, RefreshCw, Search } from "lucide-react";
+import {
+  AlertCircle,
+  Eye,
+  Loader2,
+  RefreshCw,
+  Search,
+  X,
+} from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 
 interface AuditLogEntry {
@@ -23,6 +30,7 @@ export default function AuditLogsViewer() {
   const [outcomeFilter, setOutcomeFilter] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
 
   const loadLogs = useCallback(async () => {
     setLoading(true);
@@ -48,8 +56,34 @@ export default function AuditLogsViewer() {
   }, [actionFilter, outcomeFilter]);
 
   useEffect(() => {
-    loadLogs();
-  }, [loadLogs]);
+    let active = true;
+    const params = new URLSearchParams();
+    if (actionFilter.trim()) params.set("action", actionFilter.trim());
+    if (outcomeFilter) params.set("outcome", outcomeFilter);
+    params.set("limit", "100");
+    fetch(`/api/admin/audit-logs?${params.toString()}`, { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load audit logs.");
+        return data;
+      })
+      .then((data) => {
+        if (active) setLogs(data.logs ?? []);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load audit logs."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [actionFilter, outcomeFilter]);
 
   return (
     <div className="space-y-6">
@@ -157,8 +191,19 @@ export default function AuditLogsViewer() {
                       <td className="px-5 py-3">
                         <StatusBadge value={log.outcome} />
                       </td>
-                      <td className="max-w-[260px] truncate px-5 py-3 font-mono text-[11px] text-[#6E84A3]">
-                        {log.metadata ? JSON.stringify(log.metadata) : "—"}
+                      <td className="max-w-[260px] px-5 py-3 font-mono text-[11px] text-[#6E84A3]">
+                        {log.metadata ? (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedLog(log)}
+                            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-[#DCE8F8] bg-[#F8FBFF] px-2.5 py-1 text-[11px] font-sans font-semibold text-[#1565D8] hover:border-[#1565D8] hover:bg-[#EEF5FF] cursor-pointer"
+                          >
+                            <Eye size={12} />
+                            View Details
+                          </button>
+                        ) : (
+                          "—"
+                        )}
                       </td>
                     </tr>
                   ))
@@ -168,6 +213,80 @@ export default function AuditLogsViewer() {
           </div>
         )}
       </div>
+
+      {selectedLog && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#071E46]/55 p-4 backdrop-blur-xs">
+          <div className="flex max-h-[85vh] w-full max-w-[600px] flex-col overflow-hidden rounded-3xl border border-[#DCE8F8] bg-white shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[#E6EFFA] px-6 py-4">
+              <div>
+                <h3 className="text-base font-extrabold text-[#0A2453]">
+                  {selectedLog.action}
+                </h3>
+                <p className="text-xs text-[#6E84A3]">
+                  {new Date(selectedLog.createdAt).toLocaleString()} ·{" "}
+                  {selectedLog.actorEmail} ({selectedLog.actorRole})
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                aria-label="Close audit detail"
+                className="rounded-lg p-1 text-[#6E84A3] hover:bg-[#F8FBFF] cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto px-6 py-5 text-xs">
+              <div className="grid grid-cols-2 gap-3 rounded-2xl border border-[#DCE8F8] bg-[#F8FBFF] p-3.5">
+                <div>
+                  <span className="block text-[10px] font-bold uppercase text-[#6E84A3]">
+                    Outcome
+                  </span>
+                  <div className="mt-0.5">
+                    <StatusBadge value={selectedLog.outcome} />
+                  </div>
+                </div>
+                <div>
+                  <span className="block text-[10px] font-bold uppercase text-[#6E84A3]">
+                    Target
+                  </span>
+                  <span className="mt-0.5 block font-mono text-[#0A2453]">
+                    {selectedLog.targetType}
+                    {selectedLog.targetId ? ` (${selectedLog.targetId})` : ""}
+                  </span>
+                </div>
+                {selectedLog.ipAddress && (
+                  <div className="col-span-2">
+                    <span className="block text-[10px] font-bold uppercase text-[#6E84A3]">
+                      IP Address
+                    </span>
+                    <span className="font-mono text-[#0A2453]">
+                      {selectedLog.ipAddress}
+                    </span>
+                  </div>
+                )}
+              </div>
+              <div>
+                <span className="mb-1.5 block text-[11px] font-bold uppercase text-[#6E84A3]">
+                  Event Metadata
+                </span>
+                <pre className="overflow-x-auto rounded-2xl border border-[#DCE8F8] bg-[#071E46] p-4 font-mono text-[11px] leading-relaxed text-sky-100">
+                  {JSON.stringify(selectedLog.metadata, null, 2)}
+                </pre>
+              </div>
+            </div>
+            <div className="flex justify-end border-t border-[#E6EFFA] px-6 py-3.5">
+              <button
+                type="button"
+                onClick={() => setSelectedLog(null)}
+                className="rounded-full border border-[#DCE8F8] px-5 py-1.5 text-xs font-bold text-[#0A2453] hover:bg-[#F8FBFF] cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

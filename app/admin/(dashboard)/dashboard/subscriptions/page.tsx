@@ -1,36 +1,20 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requirePagePlatformSession } from "@/lib/auth/guards";
-import { hasPermission } from "@/lib/auth/roles";
-import SubscriptionsManager from "@/components/admin/SubscriptionsManager";
+import { checkPageSuperAdminSession } from "@/lib/auth/guards";
 
-async function SubscriptionsGate() {
-  const session = await requirePagePlatformSession();
-  if (
-    !hasPermission(
-      session.user.role,
-      session.user.permissions,
-      "subscriptions:read"
-    )
-  ) {
-    redirect("/admin/dashboard?error=forbidden");
+async function LegacyRedirectGate(): Promise<React.ReactNode> {
+  const access = await checkPageSuperAdminSession();
+  if (access.allowed) {
+    redirect("/super-admin/dashboard/subscriptions");
   }
-
-  return (
-    <SubscriptionsManager
-      canManage={hasPermission(
-        session.user.role,
-        session.user.permissions,
-        "subscriptions:manage"
-      )}
-    />
-  );
+  redirect("/admin/dashboard");
+  return null;
 }
 
-export default function SubscriptionsPage() {
+export default function LegacySubscriptionsPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-[#526582]">Loading subscriptions...</div>}>
-      <SubscriptionsGate />
+    <Suspense fallback={null}>
+      <LegacyRedirectGate />
     </Suspense>
   );
 }

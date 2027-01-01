@@ -1,6 +1,9 @@
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins/admin";
+import { createAccessControl } from "better-auth/plugins/access";
+import { defaultStatements } from "better-auth/plugins/admin/access";
 import { APIError } from "better-auth/api";
 import { ObjectId } from "mongodb";
 import { getMongoDb } from "@/lib/db/mongoose";
@@ -8,6 +11,21 @@ import { getServerEnv } from "@/lib/env";
 import { isTenantRole } from "@/lib/auth/roles";
 
 export type AuthInstance = ReturnType<typeof createAuthInstance>;
+
+// Strict RBAC for Better Auth's admin plugin:
+// Only SUPER_ADMIN can impersonate (and NEVER other admins/super admins).
+// All user management mutations go through our audited /api/admin/* endpoints.
+const platformAc = createAccessControl(defaultStatements);
+const adminPluginRoles = {
+  SUPER_ADMIN: platformAc.newRole({
+    user: ["impersonate"],
+    session: [],
+  }),
+  ADMIN: platformAc.newRole({ user: [], session: [] }),
+  ORGANIZATION_ADMIN: platformAc.newRole({ user: [], session: [] }),
+  BRANCH_MANAGER: platformAc.newRole({ user: [], session: [] }),
+  STAFF: platformAc.newRole({ user: [], session: [] }),
+};
 
 function createAuthInstance(
   db: Awaited<ReturnType<typeof getMongoDb>>["db"],
@@ -74,6 +92,41 @@ function createAuthInstance(
           required: false,
           input: false,
         },
+        blockReason: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        blockedAt: {
+          type: "date",
+          required: false,
+          input: false,
+        },
+        blockedBy: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        blockedByEmail: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        unblockedAt: {
+          type: "date",
+          required: false,
+          input: false,
+        },
+        unblockedBy: {
+          type: "string",
+          required: false,
+          input: false,
+        },
+        unblockedByEmail: {
+          type: "string",
+          required: false,
+          input: false,
+        },
       },
     },
     session: {
@@ -103,7 +156,7 @@ function createAuthInstance(
               : { id: session.userId };
 
             const userDoc = await userCollection.findOne(lookupQuery, {
-              projection: { status: 1, role: 1, organizationId: 1 },
+              projection: { status: 1, role: 1, organizationId: 1, blockReason: 1 },
             });
 
             if (!userDoc) {
@@ -122,7 +175,9 @@ function createAuthInstance(
             if (userDoc.status === "SUSPENDED") {
               throw new APIError("FORBIDDEN", {
                 message:
-                  "Your account has been suspended. Please contact the platform administrator.",
+                  typeof userDoc.blockReason === "string" && userDoc.blockReason.trim()
+                    ? "Your account has been blocked. Please contact the platform administrator."
+                    : "Your account has been suspended. Please contact the platform administrator.",
               });
             }
 
@@ -156,7 +211,19 @@ function createAuthInstance(
       },
     },
     // nextCookies() must remain the last plugin in this array
-    plugins: [nextCookies()],
+    plugins: [
+      admin({
+        ac: platformAc,
+        roles: adminPluginRoles,
+        defaultRole: "STAFF",
+        adminRoles: ["SUPER_ADMIN", "ADMIN"],
+        allowImpersonatingAdmins: false,
+        impersonationSessionDuration: 60 * 60, // 1 hour
+        bannedUserMessage:
+          "Your account has been blocked. Please contact the platform administrator.",
+      }),
+      nextCookies(),
+    ],
   });
 }
 

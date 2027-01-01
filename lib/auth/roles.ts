@@ -151,8 +151,22 @@ export function hasPermission(
   return normalizePermissions(userPermissions).includes(required);
 }
 
+export function isOrgAdminPortalRole(role: unknown): boolean {
+  return role === "ORGANIZATION_ADMIN" || role === "BRANCH_MANAGER";
+}
+
+export function isStaffRole(role: unknown): boolean {
+  return role === "STAFF";
+}
+
+export function getLoginPathForRole(role: unknown): string {
+  if (isSuperAdmin(role)) return "/super-admin/login";
+  return "/login";
+}
+
 export function getDefaultRedirectForRole(role: unknown): string {
-  if (isPlatformRole(role)) return "/admin/dashboard";
-  if (isTenantRole(role)) return "/org/dashboard";
+  if (isSuperAdmin(role)) return "/super-admin/dashboard";
+  if (isOrgAdminPortalRole(role)) return "/admin/dashboard";
+  if (isStaffRole(role)) return "/staff/dashboard";
   return "/login";
 }

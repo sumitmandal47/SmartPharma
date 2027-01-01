@@ -2,7 +2,6 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   AlertCircle,
   ArrowLeft,
@@ -14,21 +13,23 @@ import {
   Mail,
   ShieldCheck,
 } from "lucide-react";
-import { authClient } from "@/lib/auth/auth-client";
 
 interface PlatformLoginFormProps {
   mode: "super-admin" | "platform";
+  sessionWarning?: string | null;
 }
 
-export default function PlatformLoginForm({ mode }: PlatformLoginFormProps) {
-  const router = useRouter();
+export default function PlatformLoginForm({
+  mode,
+  sessionWarning,
+}: PlatformLoginFormProps) {
   const isSuperAdminOnly = mode === "super-admin";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(sessionWarning ?? null);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -46,46 +47,32 @@ export default function PlatformLoginForm({ mode }: PlatformLoginFormProps) {
 
     setIsSubmitting(true);
     try {
-      const signInResult = await authClient.signIn.email({
-        email: trimmedEmail,
-        password,
-        rememberMe: true,
-      });
-
-      if (signInResult.error) {
-        setError(
-          signInResult.error.message || "Invalid email or password."
-        );
-        return;
-      }
-
-      // Server-side authoritative role check (never trust client state)
-      const meResponse = await fetch("/api/auth/me", {
-        method: "GET",
+      const response = await fetch("/api/auth/super-admin-login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        body: JSON.stringify({
+          email: trimmedEmail,
+          password,
+        }),
       });
-      const meData = (await meResponse.json().catch(() => null)) as {
+
+      const data = (await response.json().catch(() => null)) as {
         authenticated?: boolean;
-        user?: { role?: string; status?: string };
+        redirectTo?: string;
+        error?: string;
+        user?: { role?: string };
       } | null;
 
-      const role = meData?.user?.role;
-      const isAllowed = isSuperAdminOnly
-        ? role === "SUPER_ADMIN"
-        : role === "SUPER_ADMIN" || role === "ADMIN";
-
-      if (!meResponse.ok || !meData?.authenticated || !isAllowed) {
-        await authClient.signOut();
+      if (!response.ok || !data?.authenticated || data.user?.role !== "SUPER_ADMIN") {
         setError(
-          isSuperAdminOnly
-            ? "Access denied. Only the Platform Super Admin account can sign in here."
-            : "Access denied. This portal is restricted to platform administrators."
+          data?.error ||
+            "Access denied. Only the Platform Super Admin account can sign in here."
         );
         return;
       }
 
-      router.replace("/admin/dashboard");
-      router.refresh();
+      window.location.replace(data.redirectTo || "/super-admin/dashboard");
     } catch {
       setError("Unable to complete sign-in. Please try again.");
     } finally {
@@ -231,15 +218,9 @@ export default function PlatformLoginForm({ mode }: PlatformLoginFormProps) {
               <ArrowLeft size={13} />
               Back to site
             </Link>
-            {isSuperAdminOnly ? (
-              <Link href="/admin/login" className="hover:text-[#1565D8]">
-                Admin Login
-              </Link>
-            ) : (
-              <Link href="/super-admin/login" className="hover:text-[#1565D8]">
-                Super Admin Login
-              </Link>
-            )}
+            <Link href="/login" className="hover:text-[#1565D8]">
+              Pharmacy Login
+            </Link>
           </div>
         </div>
       </div>

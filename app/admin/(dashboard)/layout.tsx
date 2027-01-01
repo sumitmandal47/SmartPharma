@@ -1,15 +1,47 @@
 import { Suspense } from "react";
 import { Loader2 } from "lucide-react";
-import { requirePagePlatformSession } from "@/lib/auth/guards";
-import AdminShell from "@/components/admin/AdminShell";
+import { checkPageOrgAdminSession } from "@/lib/auth/guards";
+import { getDefaultRedirectForRole, getLoginPathForRole } from "@/lib/auth/roles";
+import OrgAdminShell from "@/components/org/OrgAdminShell";
+import AccessDeniedView from "@/components/auth/AccessDeniedView";
 
-async function ProtectedAdminLayout({
+async function ProtectedOrgAdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await requirePagePlatformSession();
-  return <AdminShell user={session.user}>{children}</AdminShell>;
+  const access = await checkPageOrgAdminSession();
+
+  if (!access.allowed) {
+    const role = access.session.user.role;
+    const authorizedHref = getDefaultRedirectForRole(role);
+    return (
+      <AccessDeniedView
+        title="Organisation Admin Access Required"
+        description={access.reason}
+        currentRole={role}
+        authorizedHref={authorizedHref}
+        authorizedLabel={
+          authorizedHref === "/login"
+            ? "Return to Login"
+            : "Go to Your Dashboard"
+        }
+        logoutRedirectTo={getLoginPathForRole(role)}
+        impersonatedAdminName={
+          access.session.impersonatedBy ? access.session.user.name : undefined
+        }
+      />
+    );
+  }
+
+  return (
+    <OrgAdminShell
+      user={access.session.user}
+      impersonatedBy={access.session.impersonatedBy}
+    >
+      {children}
+    </OrgAdminShell>
+  );
 }
 
 function DashboardLoading() {
@@ -18,7 +50,7 @@ function DashboardLoading() {
       <div className="flex items-center gap-3 rounded-2xl border border-[#DCE8F8] bg-white px-6 py-4 shadow-sm">
         <Loader2 size={20} className="animate-spin text-[#1565D8]" />
         <span className="text-sm font-semibold">
-          Verifying platform session...
+          Verifying organisation session...
         </span>
       </div>
     </div>
@@ -32,7 +64,7 @@ export default function AdminDashboardLayout({
 }) {
   return (
     <Suspense fallback={<DashboardLoading />}>
-      <ProtectedAdminLayout>{children}</ProtectedAdminLayout>
+      <ProtectedOrgAdminLayout>{children}</ProtectedOrgAdminLayout>
     </Suspense>
   );
 }

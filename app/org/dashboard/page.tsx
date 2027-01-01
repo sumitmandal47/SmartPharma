@@ -1,17 +1,16 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { requirePageTenantSession } from "@/lib/auth/guards";
-import OrgDashboardClient from "@/components/org/OrgDashboardClient";
+import { getServerSession } from "@/lib/auth/guards";
+import { getDefaultRedirectForRole } from "@/lib/auth/roles";
 
-export const metadata: Metadata = {
-  title: "Organization Workspace | Smart Pharma Network",
-  description: "Tenant-isolated pharmacy workspace.",
-};
-
-async function OrgDashboardGate() {
-  await requirePageTenantSession();
-  return <OrgDashboardClient />;
+async function OrgDashboardRedirectGate(): Promise<React.ReactNode> {
+  const session = await getServerSession();
+  if (!session) {
+    redirect("/login");
+  }
+  redirect(getDefaultRedirectForRole(session.user.role));
+  return null;
 }
 
 export default function OrgDashboardPage() {
@@ -20,11 +19,11 @@ export default function OrgDashboardPage() {
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-[#F4F8FF] text-sm font-semibold text-[#526582]">
           <Loader2 size={18} className="mr-2 animate-spin text-[#1565D8]" />
-          Loading organization workspace...
+          Redirecting to your dashboard...
         </div>
       }
     >
-      <OrgDashboardGate />
+      <OrgDashboardRedirectGate />
     </Suspense>
   );
 }

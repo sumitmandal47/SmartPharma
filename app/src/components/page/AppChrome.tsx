@@ -8,6 +8,7 @@ import Footer from "./Footer";
 const APP_CHROME_EXCLUDED_PREFIXES = [
   "/super-admin",
   "/admin",
+  "/staff",
   "/setup-password",
   "/org",
 ];

@@ -2,9 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import { authClient } from "@/lib/auth/auth-client";
 import {
   AlertCircle,
   ArrowLeft,
@@ -39,7 +37,6 @@ const highlights = [
 ];
 
 export default function LoginForm() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -78,66 +75,36 @@ export default function LoginForm() {
 
     setIsSubmitting(true);
     try {
-      const signInResult = await authClient.signIn.email({
-        email: email.trim().toLowerCase(),
-        password,
-        rememberMe: true,
-      });
-
-      if (signInResult.error) {
-        setStatus({
-          type: "error",
-          message:
-            signInResult.error.message || "Invalid email address or password.",
-        });
-        return;
-      }
-
-      const meResponse = await fetch("/api/auth/me", {
-        method: "GET",
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         cache: "no-store",
+        body: JSON.stringify({
+          email: email.trim().toLowerCase(),
+          password,
+        }),
       });
-      const meData = (await meResponse.json().catch(() => null)) as {
+
+      const data = (await response.json().catch(() => null)) as {
         authenticated?: boolean;
+        redirectTo?: string;
+        error?: string;
         user?: { role?: string; organizationId?: string | null };
       } | null;
 
-      if (!meResponse.ok || !meData?.authenticated || !meData.user) {
+      if (!response.ok || !data?.authenticated || !data.user || !data.redirectTo) {
         setStatus({
           type: "error",
-          message: "Unable to verify your account session.",
-        });
-        return;
-      }
-const role = meData.user.role;
-if (role === "SUPER_ADMIN") {
-  await authClient.signOut();
-
-  setStatus({
-    type: "error",
-    message:
-      "Super Admin accounts cannot sign in here. Please use the Super Admin portal.",
-  });
-
-  return;
-}
-
-      if (!meData.user.organizationId) {
-        await authClient.signOut();
-        setStatus({
-          type: "error",
-          message:
-            "No pharmacy organization is linked to this account. Please contact support.",
+          message: data?.error || "Invalid email address or password.",
         });
         return;
       }
 
       setStatus({
         type: "success",
-        message: "Signed in successfully. Redirecting to your workspace...",
+        message: "Signed in successfully. Redirecting to your dashboard...",
       });
-      router.replace("/org/dashboard");
-      router.refresh();
+      window.location.replace(data.redirectTo);
     } catch {
       setStatus({
         type: "error",
@@ -229,7 +196,7 @@ if (role === "SUPER_ADMIN") {
               Login to Account
             </h2>
             <p className="mt-1.5 text-[14.5px] text-[#526582]">
-              Enter your registered email and password to continue.
+              Sign in as a Pharmacy Admin, Branch Admin, or Staff member.
             </p>
           </div>
 

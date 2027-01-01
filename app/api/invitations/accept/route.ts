@@ -2,7 +2,7 @@ import { connectToDatabase } from "@/lib/db/mongoose";
 import { hashToken } from "@/lib/security/tokens";
 import { acceptInvitationSchema } from "@/lib/validations/auth";
 import { setAuthUserPasswordAndActivate } from "@/lib/auth/user-store";
-import { isPlatformRole } from "@/lib/auth/roles";
+import { isSuperAdmin } from "@/lib/auth/roles";
 import { extractRequestMeta, recordAuditLog } from "@/lib/audit";
 import {
   checkRateLimit,
@@ -102,7 +102,9 @@ export async function POST(request: Request) {
       },
     });
 
-    const loginPath = isPlatformRole(invitation.role) ? "/admin/login" : "/login";
+    const loginPath = isSuperAdmin(invitation.role)
+      ? "/super-admin/login"
+      : "/login";
 
     return Response.json({
       success: true,

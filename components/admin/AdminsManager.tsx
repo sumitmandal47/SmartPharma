@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import {
   AlertCircle,
+  Building2,
   CheckCircle2,
   Copy,
   Loader2,
@@ -12,6 +13,7 @@ import {
   Plus,
   RefreshCw,
   Shield,
+  ShieldCheck,
   X,
 } from "lucide-react";
 import {
@@ -20,6 +22,7 @@ import {
   type AssignablePermission,
 } from "@/lib/auth/roles";
 import { StatusBadge } from "./StatusBadge";
+import OrgAdminsManager from "./OrgAdminsManager";
 
 interface PlatformUser {
   id: string;
@@ -39,6 +42,7 @@ interface InvitationFeedback {
 }
 
 export default function AdminsManager() {
+  const [activeTab, setActiveTab] = useState<"org" | "platform">("org");
   const [users, setUsers] = useState<PlatformUser[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -81,8 +85,30 @@ export default function AdminsManager() {
   }, []);
 
   useEffect(() => {
-    loadUsers();
-  }, [loadUsers]);
+    let active = true;
+    fetch("/api/admin/users", { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to load admins.");
+        return data;
+      })
+      .then((data) => {
+        if (active) setUsers(data.users ?? []);
+      })
+      .catch((err) => {
+        if (active) {
+          setError(
+            err instanceof Error ? err.message : "Failed to load admins."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const togglePermission = (
     list: AssignablePermission[],
@@ -245,22 +271,57 @@ export default function AdminsManager() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#0A2453]">
-            Platform Admins
+            Admin Management
           </h1>
           <p className="mt-1 text-sm text-[#526582]">
-            Super Admin only. Invite platform administrators, delegate
-            permissions, and manage access.
+            Manage Organisation Admin accounts, troubleshoot via secure
+            impersonation, and delegate Platform Admin permissions.
           </p>
         </div>
+        {activeTab === "platform" && (
+          <button
+            type="button"
+            onClick={() => setShowCreateForm((prev) => !prev)}
+            className="inline-flex w-fit items-center gap-2 rounded-full bg-[#1565D8] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0E56C9] cursor-pointer"
+          >
+            {showCreateForm ? <X size={16} /> : <Plus size={16} />}
+            {showCreateForm ? "Cancel" : "Create Admin"}
+          </button>
+        )}
+      </div>
+
+      {/* Section Tabs */}
+      <div className="inline-flex flex-wrap gap-1 rounded-2xl border border-[#DCE8F8] bg-white p-1 shadow-xs">
         <button
           type="button"
-          onClick={() => setShowCreateForm((prev) => !prev)}
-          className="inline-flex w-fit items-center gap-2 rounded-full bg-[#1565D8] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#0E56C9] cursor-pointer"
+          onClick={() => setActiveTab("org")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+            activeTab === "org"
+              ? "bg-[#1565D8] text-white shadow-sm"
+              : "text-[#526582] hover:bg-[#F4F8FF] hover:text-[#0A2453]"
+          }`}
         >
-          {showCreateForm ? <X size={16} /> : <Plus size={16} />}
-          {showCreateForm ? "Cancel" : "Create Admin"}
+          <Building2 size={14} />
+          Organisation Admins
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("platform")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
+            activeTab === "platform"
+              ? "bg-[#1565D8] text-white shadow-sm"
+              : "text-[#526582] hover:bg-[#F4F8FF] hover:text-[#0A2453]"
+          }`}
+        >
+          <ShieldCheck size={14} />
+          Platform Admins
         </button>
       </div>
+
+      {activeTab === "org" ? (
+        <OrgAdminsManager />
+      ) : (
+        <>
 
       {error && (
         <div
@@ -646,6 +707,8 @@ export default function AdminsManager() {
             </div>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );

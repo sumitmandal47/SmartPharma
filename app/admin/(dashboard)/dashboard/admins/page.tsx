@@ -1,16 +1,20 @@
 import { Suspense } from "react";
-import { requirePageSuperAdminSession } from "@/lib/auth/guards";
-import AdminsManager from "@/components/admin/AdminsManager";
+import { redirect } from "next/navigation";
+import { checkPageSuperAdminSession } from "@/lib/auth/guards";
 
-async function AdminsPageGate() {
-  await requirePageSuperAdminSession();
-  return <AdminsManager />;
+async function LegacyRedirectGate(): Promise<React.ReactNode> {
+  const access = await checkPageSuperAdminSession();
+  if (access.allowed) {
+    redirect("/super-admin/dashboard/admins");
+  }
+  redirect("/admin/dashboard");
+  return null;
 }
 
-export default function PlatformAdminsPage() {
+export default function LegacyPlatformAdminsPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-[#526582]">Loading platform admins...</div>}>
-      <AdminsPageGate />
+    <Suspense fallback={null}>
+      <LegacyRedirectGate />
     </Suspense>
   );
 }
