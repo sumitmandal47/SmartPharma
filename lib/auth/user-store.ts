@@ -230,6 +230,7 @@ export async function updateAuthUserFields(
     name?: string;
     email?: string;
     phone?: string;
+    role?: Role;
     permissions?: string[];
     status?: AccountStatus;
     organizationId?: string;
@@ -250,6 +251,7 @@ export async function updateAuthUserFields(
   if (updates.name !== undefined) $set.name = updates.name.trim();
   if (updates.email !== undefined) $set.email = updates.email.trim().toLowerCase();
   if (updates.phone !== undefined) $set.phone = updates.phone.trim();
+  if (updates.role !== undefined) $set.role = updates.role;
   if (updates.permissions !== undefined) $set.permissions = updates.permissions;
   if (updates.status !== undefined) $set.status = updates.status;
   if (updates.organizationId !== undefined)
@@ -281,14 +283,23 @@ export async function updateAuthUserFields(
 
   await db.collection("user").updateOne(getIdFilter(userId), updateDoc);
 
-  // Immediately revoke active sessions when an account is suspended/blocked
-  if (updates.status === "SUSPENDED") {
+  if (
+    updates.status === "SUSPENDED" ||
+    updates.status === "BLOCKED" ||
+    updates.status === "INACTIVE"
+  ) {
     const auth = await getAuth();
     const ctx = await auth.$context;
     await ctx.internalAdapter.deleteUserSessions(userId);
   }
 
   return findAuthUserById(userId);
+}
+
+export async function revokeUserSessions(userId: string): Promise<void> {
+  const auth = await getAuth();
+  const ctx = await auth.$context;
+  await ctx.internalAdapter.deleteUserSessions(userId);
 }
 
 export async function deleteAuthUserRecord(userId: string): Promise<void> {

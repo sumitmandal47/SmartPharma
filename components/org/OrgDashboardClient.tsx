@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
+  ArrowRight,
   Building2,
   CreditCard,
   GitBranch,
@@ -109,8 +111,8 @@ export default function OrgDashboardClient({
   const body = (
     <div className="space-y-6">
       {loading ? (
-        <div className="flex items-center justify-center rounded-2xl border border-[#DCE8F8] bg-white p-12 text-sm text-[#526582]">
-          <Loader2 size={18} className="mr-2 animate-spin text-[#1565D8]" />
+        <div className="flex items-center justify-center rounded-2xl border border-slate-200/80 bg-white p-12 text-sm text-slate-500">
+          <Loader2 size={18} className="mr-2 animate-spin text-[#1D6BFF]" />
           Loading your organization workspace...
         </div>
       ) : error ? (
@@ -121,7 +123,7 @@ export default function OrgDashboardClient({
       ) : (
         data && (
           <>
-            <div className="rounded-3xl bg-gradient-to-br from-[#0A2453] to-[#1565D8] p-7 text-white shadow-md">
+            <div className="rounded-3xl bg-gradient-to-br from-[#0B3A82] to-[#0B52B5] p-7 text-white shadow-md">
               <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-sky-100">
@@ -144,32 +146,45 @@ export default function OrgDashboardClient({
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               <section
                 id="org-profile"
-                className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-sm"
+                className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
               >
-                <div className="flex items-center gap-2 text-[#1565D8]">
-                  <Building2 size={18} />
-                  <h2 className="text-base font-extrabold text-[#0A2453]">
-                    Organization Profile
-                  </h2>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-[#1D6BFF]">
+                    <Building2 size={18} />
+                    <h2 className="text-base font-extrabold text-[#0B224B]">
+                      Organization Profile
+                    </h2>
+                  </div>
+                  <Link
+                    href="/admin/dashboard/org-profile"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1D6BFF] transition-colors hover:text-[#0B3A82]"
+                  >
+                    Manage
+                    <ArrowRight size={13} />
+                  </Link>
                 </div>
                 <dl className="mt-4 space-y-2.5 text-sm">
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#6E84A3]">Company</dt>
-                    <dd className="font-bold">{data.organization.companyName}</dd>
+                    <dt className="text-slate-500">Company</dt>
+                    <dd className="font-bold text-[#0B224B]">
+                      {data.organization.companyName}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#6E84A3]">Business Email</dt>
-                    <dd className="font-semibold">
+                    <dt className="text-slate-500">Business Email</dt>
+                    <dd className="font-semibold text-[#0B224B]">
                       {data.organization.businessEmail}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#6E84A3]">Phone</dt>
-                    <dd className="font-semibold">{data.organization.phone}</dd>
+                    <dt className="text-slate-500">Phone</dt>
+                    <dd className="font-semibold text-[#0B224B]">
+                      {data.organization.phone}
+                    </dd>
                   </div>
                   <div className="flex justify-between gap-3">
-                    <dt className="text-[#6E84A3]">GST Number</dt>
-                    <dd className="font-mono font-semibold">
+                    <dt className="text-slate-500">GST Number</dt>
+                    <dd className="font-mono font-semibold text-[#0B224B]">
                       {data.organization.gstNumber ?? "Not provided"}
                     </dd>
                   </div>
@@ -178,45 +193,54 @@ export default function OrgDashboardClient({
 
               <section
                 id="org-subscription"
-                className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-sm"
+                className="flex flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
               >
-                <div className="flex items-center gap-2 text-[#1565D8]">
-                  <CreditCard size={18} />
-                  <h2 className="text-base font-extrabold text-[#0A2453]">
-                    Subscription Status
-                  </h2>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2 text-[#1D6BFF]">
+                    <CreditCard size={18} />
+                    <h2 className="text-base font-extrabold text-[#0B224B]">
+                      Subscription Status
+                    </h2>
+                  </div>
+                  {/* <Link
+                    href="/admin/dashboard/org-subscription"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#1D6BFF] transition-colors hover:text-[#0B3A82]"
+                  >
+                    View Plan
+                    <ArrowRight size={13} />
+                  </Link> */}
                 </div>
                 {data.subscription ? (
                   <dl className="mt-4 space-y-2.5 text-sm">
                     <div className="flex justify-between gap-3">
-                      <dt className="text-[#6E84A3]">Plan</dt>
-                      <dd className="font-extrabold text-[#1565D8]">
+                      <dt className="text-slate-500">Plan</dt>
+                      <dd className="font-extrabold text-[#1D6BFF]">
                         {data.subscription.plan}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-[#6E84A3]">Status</dt>
+                      <dt className="text-slate-500">Status</dt>
                       <dd>
                         <StatusBadge value={data.subscription.status} />
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-[#6E84A3]">Allowed Branches</dt>
-                      <dd className="font-semibold">
+                      <dt className="text-slate-500">Allowed Branches</dt>
+                      <dd className="font-semibold text-[#0B224B]">
                         {data.branches.length} / {data.subscription.maxBranches}
                       </dd>
                     </div>
                     <div className="flex justify-between gap-3">
-                      <dt className="text-[#6E84A3]">Renewal / Trial End</dt>
-                      <dd className="font-semibold">
+                      <dt className="text-slate-500">Renewal / Trial End</dt>
+                      <dd className="font-semibold text-[#0B224B]">
                         {new Date(
                           data.subscription.currentPeriodEnd
-                        ).toLocaleDateString()}
+                        ).toLocaleDateString("en-IN")}
                       </dd>
                     </div>
                   </dl>
                 ) : (
-                  <p className="mt-4 text-sm text-[#6E84A3]">
+                  <p className="mt-4 text-sm text-slate-500">
                     No subscription record assigned yet.
                   </p>
                 )}
@@ -225,36 +249,45 @@ export default function OrgDashboardClient({
 
             <section
               id="org-branches"
-              className="rounded-2xl border border-[#DCE8F8] bg-white p-6 shadow-sm"
+              className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
             >
-              <div className="flex items-center gap-2 text-[#1565D8]">
-                <GitBranch size={18} />
-                <h2 className="text-base font-extrabold text-[#0A2453]">
-                  Assigned Branches ({data.branches.length})
-                </h2>
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-[#1D6BFF]">
+                  <GitBranch size={18} />
+                  <h2 className="text-base font-extrabold text-[#0B224B]">
+                    Assigned Branches ({data.branches.length})
+                  </h2>
+                </div>
+                <Link
+                  href="/admin/dashboard/org-branches"
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#1D6BFF] transition-colors hover:text-[#0B3A82]"
+                >
+                  View All
+                  <ArrowRight size={13} />
+                </Link>
               </div>
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {data.branches.map((branch) => (
                   <div
                     key={branch.id}
-                    className="rounded-xl border border-[#DCE8F8] bg-[#F8FBFF] p-4"
+                    className="rounded-xl border border-slate-200/80 bg-[#F4F7FC]/70 p-4"
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#0A2453]">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#0B224B]">
                         {branch.name}
                       </span>
-                      <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-[#1565D8] ring-1 ring-[#DCE8F8]">
+                      <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[11px] font-bold text-[#1D6BFF] ring-1 ring-slate-200/80">
                         {branch.code}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-[#526582]">
+                    <p className="mt-1 text-xs text-slate-500">
                       {branch.city}, {branch.state}
                     </p>
-                    <div className="mt-2 flex items-center gap-2">
+                    <div className="mt-2.5 flex flex-wrap items-center gap-2">
                       <StatusBadge value={branch.status} />
                       {branch.isMainBranch && (
-                        <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold uppercase text-[#1565D8]">
-                          Main Branch
+                        <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#1D6BFF] ring-1 ring-inset ring-blue-200">
+                          MAIN BRANCH
                         </span>
                       )}
                     </div>

@@ -41,6 +41,7 @@ export interface AuditEventInput {
   targetType: string;
   targetId?: string;
   organizationId?: string;
+  branchId?: string;
   outcome?: "SUCCESS" | "FAILURE" | "DENIED";
   ipAddress?: string;
   userAgent?: string;
@@ -54,6 +55,10 @@ export async function recordAuditLog(event: AuditEventInput): Promise<void> {
       event.organizationId && mongoose.Types.ObjectId.isValid(event.organizationId)
         ? new mongoose.Types.ObjectId(event.organizationId)
         : undefined;
+    const branchId =
+      event.branchId && mongoose.Types.ObjectId.isValid(event.branchId)
+        ? new mongoose.Types.ObjectId(event.branchId)
+        : undefined;
 
     await AuditLog.create({
       actorId: event.actorId,
@@ -63,6 +68,7 @@ export async function recordAuditLog(event: AuditEventInput): Promise<void> {
       targetType: event.targetType,
       targetId: event.targetId,
       organizationId: orgId,
+      branchId,
       outcome: event.outcome ?? "SUCCESS",
       ipAddress: event.ipAddress,
       userAgent: event.userAgent?.slice(0, 300),

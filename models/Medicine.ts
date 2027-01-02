@@ -26,6 +26,7 @@ export interface IMedicine {
   gstPercent: number;
   mrp: number;
   barcode?: string;
+  organizationId?: Types.ObjectId;
   status: MedicineStatus;
   createdBy: string;
   updatedBy: string;
@@ -68,6 +69,11 @@ const MedicineSchema = new Schema<IMedicine>(
       sparse: true,
       unique: true,
     },
+    organizationId: {
+      type: Schema.Types.ObjectId,
+      ref: "Organization",
+      index: true,
+    },
     status: {
       type: String,
       enum: MEDICINE_STATUSES,
@@ -83,6 +89,7 @@ const MedicineSchema = new Schema<IMedicine>(
 
 MedicineSchema.index({ status: 1, schedule: 1, brandName: 1 });
 MedicineSchema.index({ status: 1, "salts.name": 1 });
+MedicineSchema.index({ organizationId: 1, status: 1, updatedAt: -1 });
 
 export const Medicine: Model<IMedicine> =
   mongoose.models.Medicine ||

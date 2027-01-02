@@ -1,7 +1,11 @@
 import { ObjectId } from "mongodb";
 import { getAuth } from "@/lib/auth/auth";
 import { getMongoDb } from "@/lib/db/mongoose";
-import { getDefaultRedirectForRole, isTenantRole } from "@/lib/auth/roles";
+import {
+  getDefaultRedirectForRole,
+  isStaffRole,
+  isTenantRole,
+} from "@/lib/auth/roles";
 import { loginSchema } from "@/lib/validations/auth";
 import { extractRequestMeta, recordAuditLog } from "@/lib/audit";
 import {
@@ -160,7 +164,10 @@ export async function POST(request: Request) {
       );
     }
 
-    if (userDoc.status === "PENDING_INVITATION") {
+    if (
+      userDoc.status === "PENDING_INVITATION" ||
+      userDoc.status === "INVITED"
+    ) {
       return Response.json(
         {
           error:
@@ -170,10 +177,36 @@ export async function POST(request: Request) {
       );
     }
 
-    if (userDoc.status === "SUSPENDED") {
+    if (userDoc.status === "INACTIVE") {
+      await recordAuditLog({
+        actorId: userId,
+        actorEmail: email,
+        actorRole: role,
+        action: "LOGIN_DENIED_INACTIVE",
+        targetType: "USER",
+        targetId: userId,
+        organizationId:
+          typeof userDoc.organizationId === "string"
+            ? userDoc.organizationId
+            : undefined,
+        outcome: "DENIED",
+        ipAddress: meta.ipAddress,
+        userAgent: meta.userAgent,
+      });
+      return Response.json(
+        {
+          error:
+            "Your account has been deactivated. Please contact your Organisation Admin.",
+        },
+        { status: 403 }
+      );
+    }
+
+    if (userDoc.status === "BLOCKED" || userDoc.status === "SUSPENDED") {
       const isBlocked =
-        typeof userDoc.blockReason === "string" &&
-        userDoc.blockReason.trim().length > 0;
+        userDoc.status === "BLOCKED" ||
+        (typeof userDoc.blockReason === "string" &&
+          userDoc.blockReason.trim().length > 0);
       await recordAuditLog({
         actorId: userId,
         actorEmail: email,
@@ -192,7 +225,7 @@ export async function POST(request: Request) {
       return Response.json(
         {
           error: isBlocked
-            ? "Your account has been blocked by the platform administrator. Please contact support."
+            ? "Your account has been blocked. Please contact your administrator."
             : "Your account has been suspended. Please contact your administrator.",
         },
         { status: 403 }
@@ -234,6 +267,67 @@ export async function POST(request: Request) {
         },
         { status: 403 }
       );
+    }
+
+    // Authoritative membership & branch verification for staff roles
+    if (isStaffRole(role)) {
+      const membership = await db
+        .collection("organisation_memberships")
+        .findOne(
+          {
+            userId,
+            organisationId: new ObjectId(organizationId),
+          },
+          { projection: { status: 1, branchId: 1, role: 1 } }
+        );
+
+      if (membership) {
+        if (membership.status === "INVITED") {
+          return Response.json(
+            {
+              error:
+                "Please complete your password setup using your invitation link before signing in.",
+            },
+            { status: 403 }
+          );
+        }
+        if (membership.status === "INACTIVE") {
+          return Response.json(
+            {
+              error:
+                "Your staff account is inactive. Please contact your Organisation Admin.",
+            },
+            { status: 403 }
+          );
+        }
+        if (membership.status === "BLOCKED") {
+          return Response.json(
+            {
+              error:
+                "Your staff account has been blocked. Please contact your Organisation Admin.",
+            },
+            { status: 403 }
+          );
+        }
+        if (membership.branchId) {
+          const branch = await db.collection("branches").findOne(
+            {
+              _id: membership.branchId,
+              organizationId: new ObjectId(organizationId),
+            },
+            { projection: { status: 1 } }
+          );
+          if (!branch || branch.status !== "ACTIVE") {
+            return Response.json(
+              {
+                error:
+                  "Your assigned branch is unavailable or inactive. Please contact your Organisation Admin.",
+              },
+              { status: 403 }
+            );
+          }
+        }
+      }
     }
 
     // Clear any prior session bound to this browser to prevent conflicting sessions

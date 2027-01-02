@@ -22,6 +22,8 @@ export async function GET(request: Request) {
         role: session.user.role,
         status: session.user.status,
         organizationId: session.user.organizationId ?? null,
+        branchId: session.user.branchId ?? null,
+        membershipId: session.user.membershipId ?? null,
         branchIds: session.user.branchIds,
         permissions: session.user.permissions,
         redirectTo: getDefaultRedirectForRole(session.user.role),

@@ -18,6 +18,7 @@ interface InvitationInfo {
   fullName: string;
   email: string;
   role: string;
+  purpose?: "INVITATION" | "PASSWORD_RESET";
   organizationName: string | null;
   expiresAt: string;
 }
@@ -163,23 +164,43 @@ export default function SetupPasswordClient() {
             <form onSubmit={handleSubmit} className="mt-6 space-y-4">
               <div>
                 <h1 className="text-xl font-extrabold text-[#0A2453]">
-                  Create Your Password
+                  {invite.purpose === "PASSWORD_RESET"
+                    ? "Reset Your Password"
+                    : "Create Your Password"}
                 </h1>
                 <p className="mt-1 text-xs leading-relaxed text-[#526582]">
-                  Welcome, <strong>{invite.fullName}</strong> ({invite.email}).
-                  {invite.organizationName ? (
+                  {invite.purpose === "PASSWORD_RESET" ? (
                     <>
-                      {" "}
-                      Set a password to activate your{" "}
+                      Hello, <strong>{invite.fullName}</strong> ({invite.email}).
+                      Choose a new password for your{" "}
                       <strong>{invite.role.replaceAll("_", " ")}</strong>{" "}
-                      account for <strong>{invite.organizationName}</strong>.
+                      account
+                      {invite.organizationName ? (
+                        <>
+                          {" "}
+                          at <strong>{invite.organizationName}</strong>
+                        </>
+                      ) : null}
+                      .
                     </>
                   ) : (
                     <>
-                      {" "}
-                      Set a password to activate your{" "}
-                      <strong>{invite.role.replaceAll("_", " ")}</strong>{" "}
-                      account.
+                      Welcome, <strong>{invite.fullName}</strong> ({invite.email}).
+                      {invite.organizationName ? (
+                        <>
+                          {" "}
+                          Set a password to activate your{" "}
+                          <strong>{invite.role.replaceAll("_", " ")}</strong>{" "}
+                          account for <strong>{invite.organizationName}</strong>.
+                        </>
+                      ) : (
+                        <>
+                          {" "}
+                          Set a password to activate your{" "}
+                          <strong>{invite.role.replaceAll("_", " ")}</strong>{" "}
+                          account.
+                        </>
+                      )}
                     </>
                   )}
                 </p>

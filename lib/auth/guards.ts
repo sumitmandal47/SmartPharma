@@ -28,6 +28,8 @@ export interface AuthenticatedUser {
   status: AccountStatus;
   phone?: string;
   organizationId?: string;
+  branchId?: string;
+  membershipId?: string;
   branchIds: string[];
   permissions: string[];
 }
@@ -98,7 +100,7 @@ export async function getServerSession(
 
   if (!userDoc) return null;
 
-  const role: Role = isRole(userDoc.role) ? userDoc.role : "STAFF";
+  let role: Role = isRole(userDoc.role) ? userDoc.role : "STAFF";
   const status: AccountStatus = isAccountStatus(userDoc.status)
     ? userDoc.status
     : "ACTIVE";
@@ -112,8 +114,12 @@ export async function getServerSession(
       ? userDoc.organizationId
       : undefined;
 
+  let branchIds = normalizeBranchIds(userDoc.branchIds);
+  let permissions = normalizePermissions(userDoc.permissions);
+  let branchId: string | undefined = branchIds[0];
+  let membershipId: string | undefined;
+
   // Enforce active organization check on every server-side session load
-  // so suspending an organization immediately blocks access for all tenant users.
   if (isTenantRole(role) && organizationId) {
     if (!ObjectId.isValid(organizationId)) {
       return null;
@@ -124,6 +130,53 @@ export async function getServerSession(
     );
     if (!orgDoc || orgDoc.status === "SUSPENDED") {
       return null;
+    }
+
+    // For staff accounts, reload authoritative membership, branch, role, and permissions
+    if (isStaffRole(role)) {
+      const membershipDoc = await db
+        .collection("organisation_memberships")
+        .findOne(
+          {
+            userId: session.user.id,
+            organisationId: new ObjectId(organizationId),
+          },
+          {
+            projection: {
+              _id: 1,
+              branchId: 1,
+              role: 1,
+              status: 1,
+              permissions: 1,
+            },
+          }
+        );
+
+      if (membershipDoc) {
+        if (membershipDoc.status !== "ACTIVE") {
+          return null;
+        }
+        if (isRole(membershipDoc.role)) {
+          role = membershipDoc.role;
+        }
+        membershipId = String(membershipDoc._id);
+        if (membershipDoc.branchId) {
+          const assignedBranchId = String(membershipDoc.branchId);
+          const branchDoc = await db.collection("branches").findOne(
+            {
+              _id: new ObjectId(assignedBranchId),
+              organizationId: new ObjectId(organizationId),
+            },
+            { projection: { status: 1 } }
+          );
+          if (!branchDoc || branchDoc.status !== "ACTIVE") {
+            return null;
+          }
+          branchId = assignedBranchId;
+          branchIds = [assignedBranchId];
+        }
+        permissions = normalizePermissions(membershipDoc.permissions);
+      }
     }
   }
 
@@ -171,8 +224,10 @@ export async function getServerSession(
       status,
       phone: typeof userDoc.phone === "string" ? userDoc.phone : undefined,
       organizationId,
-      branchIds: normalizeBranchIds(userDoc.branchIds),
-      permissions: normalizePermissions(userDoc.permissions),
+      branchId,
+      membershipId,
+      branchIds,
+      permissions,
     },
   };
 }
@@ -286,6 +341,64 @@ export async function requireApiTenantUser(
   };
 }
 
+export async function requireApiOrgAdmin(
+  request: Request
+): Promise<AuthenticatedSession & { user: AuthenticatedUser & { organizationId: string } }> {
+  const session = await requireApiAuth(request);
+  if (
+    !isOrgAdminPortalRole(session.user.role) ||
+    !session.user.organizationId ||
+    !ObjectId.isValid(session.user.organizationId)
+  ) {
+    throw new AuthGuardError(
+      "Organisation Admin privileges are required for this action.",
+      403
+    );
+  }
+  return session as AuthenticatedSession & {
+    user: AuthenticatedUser & { organizationId: string };
+  };
+}
+
+export async function requireApiStaffUser(
+  request: Request
+): Promise<AuthenticatedSession & { user: AuthenticatedUser & { organizationId: string } }> {
+  const session = await requireApiAuth(request);
+  if (
+    !isStaffRole(session.user.role) ||
+    !session.user.organizationId ||
+    !ObjectId.isValid(session.user.organizationId)
+  ) {
+    throw new AuthGuardError("Staff workspace access required.", 403);
+  }
+  return session as AuthenticatedSession & {
+    user: AuthenticatedUser & { organizationId: string };
+  };
+}
+
+export function hasStaffPermission(
+  session: AuthenticatedSession,
+  permission: string
+): boolean {
+  if (isOrgAdminPortalRole(session.user.role)) return true;
+  if (!isStaffRole(session.user.role)) return false;
+  return session.user.permissions.includes(permission);
+}
+
+export async function requireApiTenantPermission(
+  request: Request,
+  permission: string
+): Promise<AuthenticatedSession & { user: AuthenticatedUser & { organizationId: string } }> {
+  const session = await requireApiTenantUser(request);
+  if (!hasStaffPermission(session, permission)) {
+    throw new AuthGuardError(
+      `Missing required permission: ${permission}`,
+      403
+    );
+  }
+  return session;
+}
+
 /**
  * Strict tenant isolation guard.
  * Never trusts organizationId supplied by client when the caller is a tenant user.
@@ -349,10 +462,10 @@ export async function checkPageSuperAdminSession(): Promise<PageAccessResult> {
 }
 
 /**
- * Organisation Admin / Branch Admin page guard (/admin/dashboard):
+ * Organisation Admin page guard (/admin/dashboard):
  * - Unauthenticated -> redirects to /login
  * - SUPER_ADMIN -> immediately redirects to /super-admin/dashboard
- * - STAFF / other non-Org-Admin -> returns { allowed: false } for 403 Access Denied
+ * - BRANCH_MANAGER / PHARMACIST / SALES_STAFF / STAFF -> returns { allowed: false } for 403 Access Denied
  */
 export async function checkPageOrgAdminSession(): Promise<
   PageAccessResult<
@@ -371,7 +484,7 @@ export async function checkPageOrgAdminSession(): Promise<
       allowed: false,
       session,
       reason:
-        "This dashboard is restricted to Organisation Admin and Branch Admin accounts.",
+        "This dashboard is restricted exclusively to Organisation Admin accounts.",
     };
   }
   return {

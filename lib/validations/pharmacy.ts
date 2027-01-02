@@ -176,6 +176,22 @@ export function getOrgObjectIdOrThrow(
 }
 
 /**
+ * Matches global master catalog medicines (organizationId unset/null)
+ * plus medicines created specifically by the caller's organization.
+ */
+export function buildMedicineVisibilityFilter(
+  orgObjectId: mongoose.Types.ObjectId
+): Record<string, unknown> {
+  return {
+    $or: [
+      { organizationId: { $exists: false } },
+      { organizationId: null },
+      { organizationId: orgObjectId },
+    ],
+  };
+}
+
+/**
  * Returns the authorized branch ObjectId filter for tenant list queries.
  * For non-ORGANIZATION_ADMIN roles, empty branchIds returns an empty $in array
  * so queries return zero records rather than leaking all organization branches.

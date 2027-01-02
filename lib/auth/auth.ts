@@ -8,7 +8,7 @@ import { APIError } from "better-auth/api";
 import { ObjectId } from "mongodb";
 import { getMongoDb } from "@/lib/db/mongoose";
 import { getServerEnv } from "@/lib/env";
-import { isTenantRole } from "@/lib/auth/roles";
+import { isStaffRole, isTenantRole } from "@/lib/auth/roles";
 
 export type AuthInstance = ReturnType<typeof createAuthInstance>;
 
@@ -24,6 +24,8 @@ const adminPluginRoles = {
   ADMIN: platformAc.newRole({ user: [], session: [] }),
   ORGANIZATION_ADMIN: platformAc.newRole({ user: [], session: [] }),
   BRANCH_MANAGER: platformAc.newRole({ user: [], session: [] }),
+  PHARMACIST: platformAc.newRole({ user: [], session: [] }),
+  SALES_STAFF: platformAc.newRole({ user: [], session: [] }),
   STAFF: platformAc.newRole({ user: [], session: [] }),
 };
 
@@ -165,19 +167,30 @@ function createAuthInstance(
               });
             }
 
-            if (userDoc.status === "PENDING_INVITATION") {
+            if (
+              userDoc.status === "PENDING_INVITATION" ||
+              userDoc.status === "INVITED"
+            ) {
               throw new APIError("FORBIDDEN", {
                 message:
                   "Please complete your password setup using your invitation link before signing in.",
               });
             }
 
-            if (userDoc.status === "SUSPENDED") {
+            if (userDoc.status === "INACTIVE") {
               throw new APIError("FORBIDDEN", {
                 message:
-                  typeof userDoc.blockReason === "string" && userDoc.blockReason.trim()
-                    ? "Your account has been blocked. Please contact the platform administrator."
-                    : "Your account has been suspended. Please contact the platform administrator.",
+                  "Your account has been deactivated. Please contact your Organisation Admin.",
+              });
+            }
+
+            if (userDoc.status === "BLOCKED" || userDoc.status === "SUSPENDED") {
+              throw new APIError("FORBIDDEN", {
+                message:
+                  typeof userDoc.blockReason === "string" &&
+                  userDoc.blockReason.trim()
+                    ? "Your account has been blocked. Please contact your administrator."
+                    : "Your account has been suspended. Please contact your administrator.",
               });
             }
 
@@ -201,6 +214,55 @@ function createAuthInstance(
                     message:
                       "Your organization account is suspended. Please contact support.",
                   });
+                }
+
+                // Enforce active membership & branch assignment for staff roles
+                if (isStaffRole(userDoc.role)) {
+                  const membership = await db
+                    .collection("organisation_memberships")
+                    .findOne(
+                      {
+                        userId: session.userId,
+                        organisationId: new ObjectId(userDoc.organizationId),
+                      },
+                      { projection: { status: 1, branchId: 1 } }
+                    );
+
+                  if (membership) {
+                    if (membership.status === "INVITED") {
+                      throw new APIError("FORBIDDEN", {
+                        message:
+                          "Please complete your password setup using your invitation link before signing in.",
+                      });
+                    }
+                    if (membership.status === "INACTIVE") {
+                      throw new APIError("FORBIDDEN", {
+                        message:
+                          "Your staff account is inactive. Please contact your Organisation Admin.",
+                      });
+                    }
+                    if (membership.status === "BLOCKED") {
+                      throw new APIError("FORBIDDEN", {
+                        message:
+                          "Your staff account has been blocked. Please contact your Organisation Admin.",
+                      });
+                    }
+                    if (membership.branchId) {
+                      const branch = await db.collection("branches").findOne(
+                        {
+                          _id: membership.branchId,
+                          organizationId: new ObjectId(userDoc.organizationId),
+                        },
+                        { projection: { status: 1 } }
+                      );
+                      if (!branch || branch.status !== "ACTIVE") {
+                        throw new APIError("FORBIDDEN", {
+                          message:
+                            "Your assigned branch is unavailable or inactive. Please contact your Organisation Admin.",
+                        });
+                      }
+                    }
+                  }
                 }
               }
             }

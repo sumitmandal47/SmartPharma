@@ -9,6 +9,7 @@ export interface IAuditLog {
   targetType: string;
   targetId?: string;
   organizationId?: Types.ObjectId;
+  branchId?: Types.ObjectId;
   outcome: "SUCCESS" | "FAILURE" | "DENIED";
   ipAddress?: string;
   userAgent?: string;
@@ -25,6 +26,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
     targetType: { type: String, required: true, index: true },
     targetId: { type: String, index: true },
     organizationId: { type: Schema.Types.ObjectId, ref: "Organization", index: true },
+    branchId: { type: Schema.Types.ObjectId, ref: "Branch", index: true },
     outcome: {
       type: String,
       enum: ["SUCCESS", "FAILURE", "DENIED"],

@@ -2,8 +2,10 @@ import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { handleGuardError, requireApiTenantUser } from "@/lib/auth/guards";
 import {
+  buildMedicineVisibilityFilter,
   buildSaltSignature,
   escapeRegex,
+  getOrgObjectIdOrThrow,
   round2,
 } from "@/lib/validations/pharmacy";
 import { Medicine } from "@/models/Medicine";
@@ -13,7 +15,8 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireApiTenantUser(request);
+    const session = await requireApiTenantUser(request);
+    const orgObjectId = getOrgObjectIdOrThrow(session);
     const { id } = await context.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -24,6 +27,7 @@ export async function GET(
     const source = await Medicine.findOne({
       _id: new mongoose.Types.ObjectId(id),
       status: { $ne: "ARCHIVED" },
+      ...buildMedicineVisibilityFilter(orgObjectId),
     }).lean();
 
     if (!source) {
@@ -55,7 +59,7 @@ export async function GET(
       _id: { $ne: source._id },
       status: "ACTIVE",
       salts: { $size: source.salts.length },
-      $and: saltNameClauses,
+      $and: [buildMedicineVisibilityFilter(orgObjectId), ...saltNameClauses],
     })
       .sort({ mrp: 1, brandName: 1 })
       .lean();

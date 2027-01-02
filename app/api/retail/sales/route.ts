@@ -3,9 +3,10 @@ import { connectToDatabase } from "@/lib/db/mongoose";
 import {
   assertBranchAccess,
   handleGuardError,
-  requireApiTenantUser,
+  requireApiTenantPermission,
 } from "@/lib/auth/guards";
 import {
+  buildMedicineVisibilityFilter,
   calculateRetailLinePricing,
   createRetailSaleSchema,
   escapeRegex,
@@ -56,7 +57,7 @@ function serializeRetailSale(sale: IRetailSale) {
 
 export async function GET(request: Request) {
   try {
-    const session = await requireApiTenantUser(request);
+    const session = await requireApiTenantPermission(request, "sales:view");
     const orgObjectId = getOrgObjectIdOrThrow(session);
 
     const { searchParams } = new URL(request.url);
@@ -157,7 +158,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const session = await requireApiTenantUser(request);
+    const session = await requireApiTenantPermission(request, "pos:billing");
     const orgObjectId = getOrgObjectIdOrThrow(session);
 
     let rawBody: unknown;
@@ -225,6 +226,7 @@ export async function POST(request: Request) {
     const medicines = await Medicine.find({
       _id: { $in: uniqueMedObjectIds },
       status: { $ne: "ARCHIVED" },
+      ...buildMedicineVisibilityFilter(orgObjectId),
     }).lean();
     const medMap = new Map(medicines.map((m) => [String(m._id), m]));
 

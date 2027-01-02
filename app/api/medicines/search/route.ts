@@ -1,6 +1,14 @@
 import { connectToDatabase } from "@/lib/db/mongoose";
-import { handleGuardError, requireApiTenantUser } from "@/lib/auth/guards";
-import { escapeRegex, parsePagination } from "@/lib/validations/pharmacy";
+import {
+  handleGuardError,
+  requireApiTenantPermission,
+} from "@/lib/auth/guards";
+import {
+  buildMedicineVisibilityFilter,
+  escapeRegex,
+  getOrgObjectIdOrThrow,
+  parsePagination,
+} from "@/lib/validations/pharmacy";
 import {
   Medicine,
   MEDICINE_SCHEDULES,
@@ -9,14 +17,18 @@ import {
 
 export async function GET(request: Request) {
   try {
-    await requireApiTenantUser(request);
+    const session = await requireApiTenantPermission(request, "medicine:search");
+    const orgObjectId = getOrgObjectIdOrThrow(session);
 
     const { searchParams } = new URL(request.url);
     const q = (searchParams.get("q") ?? "").trim();
     const rawSchedule = (searchParams.get("schedule") ?? "").trim().toUpperCase();
     const { page, limit, skip } = parsePagination(searchParams, 20, 100);
 
-    const filter: Record<string, unknown> = { status: "ACTIVE" };
+    const clauses: Record<string, unknown>[] = [
+      { status: "ACTIVE" },
+      buildMedicineVisibilityFilter(orgObjectId),
+    ];
 
     if (rawSchedule) {
       if (!(MEDICINE_SCHEDULES as readonly string[]).includes(rawSchedule)) {
@@ -27,17 +39,21 @@ export async function GET(request: Request) {
           { status: 400 }
         );
       }
-      filter.schedule = rawSchedule as MedicineSchedule;
+      clauses.push({ schedule: rawSchedule as MedicineSchedule });
     }
 
     if (q) {
       const regex = new RegExp(escapeRegex(q), "i");
-      filter.$or = [
-        { brandName: regex },
-        { genericName: regex },
-        { manufacturer: regex },
-      ];
+      clauses.push({
+        $or: [
+          { brandName: regex },
+          { genericName: regex },
+          { manufacturer: regex },
+        ],
+      });
     }
+
+    const filter = clauses.length === 1 ? clauses[0] : { $and: clauses };
 
     await connectToDatabase();
 

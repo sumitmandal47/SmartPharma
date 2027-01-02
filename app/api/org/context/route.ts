@@ -56,7 +56,11 @@ export async function GET(request: Request) {
         id: session.user.id,
         name: session.user.name,
         email: session.user.email,
+        phone: session.user.phone ?? null,
         role: session.user.role,
+        status: session.user.status,
+        branchId: session.user.branchId ?? null,
+        permissions: session.user.permissions,
       },
       organization: {
         id: String(organization._id),

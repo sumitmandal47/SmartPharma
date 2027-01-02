@@ -3,21 +3,52 @@ export const ROLES = [
   "ADMIN",
   "ORGANIZATION_ADMIN",
   "BRANCH_MANAGER",
+  "PHARMACIST",
+  "SALES_STAFF",
   "STAFF",
 ] as const;
 
 export type Role = (typeof ROLES)[number];
 
 export const PLATFORM_ROLES: readonly Role[] = ["SUPER_ADMIN", "ADMIN"];
+
+export const STAFF_ROLES = [
+  "BRANCH_MANAGER",
+  "PHARMACIST",
+  "SALES_STAFF",
+  "STAFF",
+] as const;
+
+export type StaffRole = (typeof STAFF_ROLES)[number];
+
 export const TENANT_ROLES: readonly Role[] = [
   "ORGANIZATION_ADMIN",
-  "BRANCH_MANAGER",
-  "STAFF",
+  ...STAFF_ROLES,
 ];
+
+export const ROLE_LABELS: Record<Role, string> = {
+  SUPER_ADMIN: "Super Admin",
+  ADMIN: "Platform Admin",
+  ORGANIZATION_ADMIN: "Organisation Admin",
+  BRANCH_MANAGER: "Branch Manager",
+  PHARMACIST: "Pharmacist",
+  SALES_STAFF: "Sales Staff",
+  STAFF: "General Staff",
+};
+
+export const STAFF_ROLE_LABELS: Record<StaffRole, string> = {
+  BRANCH_MANAGER: "Branch Manager",
+  PHARMACIST: "Pharmacist",
+  SALES_STAFF: "Sales Staff",
+  STAFF: "General Staff",
+};
 
 export const ACCOUNT_STATUSES = [
   "PENDING_INVITATION",
+  "INVITED",
   "ACTIVE",
+  "INACTIVE",
+  "BLOCKED",
   "SUSPENDED",
 ] as const;
 
@@ -36,10 +67,6 @@ export const ALL_PERMISSIONS = [
 
 export type Permission = (typeof ALL_PERMISSIONS)[number];
 
-/**
- * Permissions that a SUPER_ADMIN may delegate to a platform ADMIN account.
- * `admins:manage` is intentionally excluded — only SUPER_ADMIN can manage Admins.
- */
 export const ADMIN_ASSIGNABLE_PERMISSIONS = [
   "organizations:read",
   "organizations:create",
@@ -96,11 +123,17 @@ export function isSuperAdmin(role: unknown): boolean {
 }
 
 export function isPlatformRole(role: unknown): boolean {
-  return typeof role === "string" && (PLATFORM_ROLES as readonly string[]).includes(role);
+  return (
+    typeof role === "string" &&
+    (PLATFORM_ROLES as readonly string[]).includes(role)
+  );
 }
 
 export function isTenantRole(role: unknown): boolean {
-  return typeof role === "string" && (TENANT_ROLES as readonly string[]).includes(role);
+  return (
+    typeof role === "string" &&
+    (TENANT_ROLES as readonly string[]).includes(role)
+  );
 }
 
 export function isAccountStatus(value: unknown): value is AccountStatus {
@@ -134,10 +167,14 @@ export function normalizeBranchIds(value: unknown): string[] {
   return normalizePermissions(value);
 }
 
-export function sanitizeAssignablePermissions(input: unknown): AssignablePermission[] {
+export function sanitizeAssignablePermissions(
+  input: unknown
+): AssignablePermission[] {
   const list = normalizePermissions(input);
   const allowed = new Set<string>(ADMIN_ASSIGNABLE_PERMISSIONS);
-  return Array.from(new Set(list.filter((p): p is AssignablePermission => allowed.has(p))));
+  return Array.from(
+    new Set(list.filter((p): p is AssignablePermission => allowed.has(p)))
+  );
 }
 
 export function hasPermission(
@@ -151,12 +188,19 @@ export function hasPermission(
   return normalizePermissions(userPermissions).includes(required);
 }
 
+/**
+ * Only ORGANIZATION_ADMIN may access /admin/dashboard.
+ * All staff roles (BRANCH_MANAGER, PHARMACIST, SALES_STAFF, STAFF) use /staff/dashboard.
+ */
 export function isOrgAdminPortalRole(role: unknown): boolean {
-  return role === "ORGANIZATION_ADMIN" || role === "BRANCH_MANAGER";
+  return role === "ORGANIZATION_ADMIN" || role === "ORGANISATION_ADMIN";
 }
 
-export function isStaffRole(role: unknown): boolean {
-  return role === "STAFF";
+export function isStaffRole(role: unknown): role is StaffRole {
+  return (
+    typeof role === "string" &&
+    (STAFF_ROLES as readonly string[]).includes(role)
+  );
 }
 
 export function getLoginPathForRole(role: unknown): string {

@@ -46,7 +46,9 @@ export async function GET(request: Request) {
             {
               $match: {
                 organizationId: { $in: orgIds.map(String) },
-                role: { $in: ["BRANCH_MANAGER", "STAFF"] },
+                role: {
+                  $in: ["BRANCH_MANAGER", "PHARMACIST", "SALES_STAFF", "STAFF"],
+                },
               },
             },
             { $group: { _id: "$organizationId", count: { $sum: 1 } } },

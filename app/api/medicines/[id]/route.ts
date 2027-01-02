@@ -1,6 +1,10 @@
 import mongoose from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongoose";
 import { handleGuardError, requireApiTenantUser } from "@/lib/auth/guards";
+import {
+  buildMedicineVisibilityFilter,
+  getOrgObjectIdOrThrow,
+} from "@/lib/validations/pharmacy";
 import { Medicine } from "@/models/Medicine";
 
 export async function GET(
@@ -8,7 +12,8 @@ export async function GET(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    await requireApiTenantUser(request);
+    const session = await requireApiTenantUser(request);
+    const orgObjectId = getOrgObjectIdOrThrow(session);
     const { id } = await context.params;
 
     if (!mongoose.Types.ObjectId.isValid(id)) {
@@ -19,6 +24,7 @@ export async function GET(
     const medicine = await Medicine.findOne({
       _id: new mongoose.Types.ObjectId(id),
       status: { $ne: "ARCHIVED" },
+      ...buildMedicineVisibilityFilter(orgObjectId),
     }).lean();
 
     if (!medicine) {
